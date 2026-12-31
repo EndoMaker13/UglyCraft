@@ -1,4 +1,4 @@
-# Конфиденциальность UglyCraft 1.7
+# Конфиденциальность UglyCraft 1.7.1
 
 UglyCraft — неофициальный лаунчер Minecraft, не связанный с Mojang или Microsoft и не одобренный ими. Разработчик EndoMaker13 отвечает за приложение. По вопросам данных пишите на [endomaker163@gmail.com](mailto:endomaker163@gmail.com).
 

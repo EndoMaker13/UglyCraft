@@ -9,7 +9,12 @@ using System.Web.Script.Serialization;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 
+[assembly: System.Reflection.AssemblyFileVersion("1.7.1.0")]
+[assembly: System.Reflection.AssemblyProduct("UglyCraft")]
+
 class Launcher : Form {
+    [DllImport("shell32.dll", CharSet=CharSet.Unicode, ExactSpelling=true)]
+    static extern void SHChangeNotify(int change, uint flags, string path, IntPtr unused);
     readonly WebView2 panel = new WebView2();
     readonly JavaScriptSerializer json = new JavaScriptSerializer();
     readonly Process worker = new Process();
@@ -52,7 +57,9 @@ class Launcher : Form {
     }
     Launcher() {
         Text = "UglyCraft";
+        // Read directly from the executable, independent of Explorer's icon cache.
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        SHChangeNotify(0x2000, 0x0005, Application.ExecutablePath, IntPtr.Zero);
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(800,520);

@@ -241,7 +241,7 @@ const actions={
   },
   github(){host.postMessage({op:'github'})},
   about(){
-    modal('UglyCraft 1.7','<h3>Неофициальный лаунчер Minecraft</h3><p>Проект EndoMaker13 не связан с Mojang или Microsoft и не одобрен ими.</p><p>Контакт разработчика — endomaker163@gmail.com</p><h3>Конфиденциальность</h3><p>Профили, скины и настройки хранятся на компьютере. При входе и запуске используются службы Microsoft, Xbox и Minecraft. Каталоги получают запросы поиска и параметры совместимости. Полный текст доступен в PRIVACY.md в папке лаунчера.</p>'+btn('close','Закрыть','violet'))
+    modal('UglyCraft 1.7.1','<h3>Неофициальный лаунчер Minecraft</h3><p>Проект EndoMaker13 не связан с Mojang или Microsoft и не одобрен ими.</p><p>Контакт разработчика — endomaker163@gmail.com</p><h3>Конфиденциальность</h3><p>Профили, скины и настройки хранятся на компьютере. При входе и запуске используются службы Microsoft, Xbox и Minecraft. Каталоги получают запросы поиска и параметры совместимости. Полный текст доступен в PRIVACY.md в папке лаунчера.</p>'+btn('close','Закрыть','violet'))
   },
   settings(v='0',continueEdit=false){
     if(continueEdit!==true){draft={...settings,themes:(settings.themes||[]).map(t=>({...t}))}}

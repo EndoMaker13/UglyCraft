@@ -17,7 +17,7 @@ from minecraft_launcher_lib import microsoft_account as msa
 
 ROOT = Path.cwd()
 REDIRECT = 'http://localhost:47836/'
-AGENT = {'User-Agent': 'UglyCraftLauncher/1.7 (Windows; personal desktop client)'}
+AGENT = {'User-Agent': 'UglyCraftLauncher/1.7.1 (Windows; personal desktop client)'}
 M = 'https://api.modrinth.com/v2/'
 PUBLIC = 'https://api.modpacks.ch/public/'
 PAGE_SIZE = 50

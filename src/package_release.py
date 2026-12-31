@@ -2,7 +2,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
-output = root / 'UglyCraft-1.7-Windows-x64.zip'
+output = root / 'UglyCraft-1.7.1-Windows-x64.zip'
 items = ['UglyCraft.exe','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll',
          'WebView2Loader.dll','WebView2-LICENSE.txt','WebView2-NOTICE.txt','README.md','Install','Preview.png','PRIVACY.md','USAGE.md',
          'build.ps1','setup.ps1','runtime','ui','src']
