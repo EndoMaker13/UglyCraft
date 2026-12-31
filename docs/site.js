@@ -26,13 +26,14 @@ for(const [key,title,desc] of [
  ['menu','Главное меню','Выбери сборку, открой её папку и перейди к настройкам игры с одного экрана.'],
  ['christmas','Рождество','Еловые ветки, украшения и снег. Выбери тему в разделе «Внешний вид».'],
  ['wardrobe','Гардероб','Примеряй скины и плащи по ссылкам NameMC или загружай свои PNG.'],
+ ['mods','Моды','Включай и отключай моды отдельно для каждой сборки. Удаление файла потребует подтверждения.'],
  ['themes','Темы','Начни с одной из семи палитр. Выбери свет, фон, тени и цвет кнопок.'],
  ['java','Память и Java','Установи подходящую Java и выбери объём памяти в пределах ОЗУ компьютера.']
 ]){
  const b=document.createElement('button');b.textContent=title
  b.onclick=()=>{
   document.querySelector('#caption').textContent=desc
-  shot.src=key+'.png';shot.alt=title+' в UglyCraft 1.7'
+  shot.src=key+'.png?v=180';shot.alt=title+' в UglyCraft 1.8'
   for(const other of tabs.children)other.setAttribute('aria-pressed',other===b)
  }
  tabs.append(b)

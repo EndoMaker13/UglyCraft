@@ -11,6 +11,7 @@ import requests
 import base64
 import game
 import packs
+import mods
 from services import named_folder, namemc_texture, Problem, api, secret, login, publish, instance, search, CLIENT_ID, loader_versions
 
 stream_lock = threading.Lock()
@@ -103,22 +104,17 @@ def handle(d):
             return True
         finally:
             install_lock.release()
-    folder = instance(pack)
     if op == 'folder':
-        os.startfile(folder)
+        os.startfile(instance(pack))
         return True
-    if op == 'installed':
-        return sorted(f.name for f in (folder/'mods').iterdir() if f.is_file() and f.name.endswith(('.jar', '.jar.disabled')))
     if not install_lock.acquire(blocking=False):
         raise Problem('Дождитесь окончания установки или закройте игру.')
     try:
-        if op == 'toggle':
-            name = d['name']
-            if Path(name).name != name or not name.endswith(('.jar', '.jar.disabled')):
-                raise Problem('Недопустимое имя файла.')
-            path = packs.safe(folder/'mods', name)
-            path.rename(path.with_suffix('') if name.endswith('.disabled') else path.with_suffix('.jar.disabled'))
-            return True
+        if op in ('installed','toggle','removeMod'):
+            folder = instance(pack)/'mods'
+            if op == 'installed':
+                return mods.listing(folder, pack)
+            return mods.change(folder, d['name'], op == 'removeMod')
         if op == 'download':
             return packs.download(d['source'], d['project'], pack, d['mode'], status, d.get('release'), d.get('releasePage',1))
         if op == 'export':

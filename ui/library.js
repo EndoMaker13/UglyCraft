@@ -91,7 +91,7 @@ Object.assign(actions,{
   skin(){
     const choices=skinList(), selected=choices.findIndex(s=>s.src===(user.skin||presets[0].src))
     const screen=modal('Гардероб · '+user.name,wardrobeTabs(false)+
-      '<div class="wardrobe"><div><div class="row"><h3 class="grow">Библиотека · '+choices.length+'</h3>'+btn('upload','＋ Добавить PNG','violet')+'</div>'+
+      '<div class="wardrobe"><div><div class="row"><h3 class="grow">Библиотека · '+choices.length+'</h3>'+btn('nameMC','NameMC ↗','','skin')+btn('upload','＋ Добавить PNG','violet')+'</div>'+
       '<div class="skins">'+choices.map((s,i)=>'<button data-act="wear" data-value="'+i+'" class="swatch '+(i===selected?'worn':'')+'" title="'+esc(s.name)+'"><canvas width="300" height="360"></canvas><span>'+esc(s.name)+'</span></button>').join('')+'</div></div>'+
       '<div class="skinSettings"><h3>Модель игрока</h3>'+check('Тонкие руки','slim',user.slim)+check('Крылья в меню','wings',settings.wings)+
       (user.uuid?btn('publish','Опубликовать в Minecraft','violet')+'<p>Публикация изменит публичный скин вашего аккаунта.</p>':
@@ -152,7 +152,7 @@ $('#png').onchange=async e=>{
 
 function wardrobeTabs(cloaks){
   return '<div class="tabs wardrobeTabs">'+btn('skin','Скины',cloaks?'':'active')+
-    (!user.uuid?btn('capes','Плащи',cloaks?'active':''):'')+btn('nameMC','NameMC ↗','',cloaks?'cape':'skin')+btn('accounts','Профили')+'</div>'
+    (!user.uuid?btn('capes','Плащи',cloaks?'active':''):'')+btn('accounts','Профили')+'</div>'
 }
 
 function designCape(name,base,edge,light,pattern){
@@ -191,7 +191,7 @@ Object.assign(actions,{
     const choices=allCapes(),active=choices.findIndex(c=>c.src===user.cape)
     const info='Плащи локального профиля видны только в лаунчере.'
     const screen=modal('Гардероб · '+user.name,wardrobeTabs(true)+
-      '<div class="wardrobe"><div><div class="row"><h3 class="grow">Плащи · '+choices.length+'</h3>'+btn('uploadCape','＋ Добавить PNG','violet')+'</div>'+
+      '<div class="wardrobe"><div><div class="row"><h3 class="grow">Плащи · '+choices.length+'</h3>'+btn('nameMC','NameMC ↗','','cape')+btn('uploadCape','＋ Добавить PNG','violet')+'</div>'+
       '<div class="skins">'+choices.map((c,i)=>'<button data-act="wearCape" data-value="'+i+'" class="swatch '+(i===active?'worn':'')+'"><canvas width="300" height="360"></canvas><span>'+esc(c.name)+'</span></button>').join('')+'</div></div>'+
       '<div class="skinSettings"><h3>'+detail(pack)+'</h3><p>'+info+'</p>'+
       '<p>Загрузите PNG 64 × 32 или рисунок 10 × 16. Плащ виден локально.</p><div class="stack">'+

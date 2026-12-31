@@ -255,7 +255,7 @@ def install_mod(source, project, pack, stage, status):
         if not target.exists():
             jobs.append((url,safe(stage,name),hashes))
     if not jobs:
-        return 'Мод уже установлен.'
+        return dict(file=primary,message='Мод уже установлен.')
     run_jobs(jobs,status)
     # Different providers use different filenames for the same mod.
     existing = set()
@@ -275,7 +275,7 @@ def install_mod(source, project, pack, stage, status):
         ready.append(file)
     for file in ready:
         file.rename(folder/file.name)
-    return 'Установлено файлов с учётом зависимостей — '+str(len(ready))
+    return dict(file=primary,message='Установлено файлов с учётом зависимостей — '+str(len(ready)))
 
 
 def download(source, project, pack, mode, status, release=None, page=1):

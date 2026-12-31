@@ -79,6 +79,7 @@ const option=(items,v)=>items.map(n=>'<option '+(n===v?'selected':'')+'>'+esc(n)
 const load=(key,fallback)=>JSON.parse(localStorage.getItem(key))??fallback
 const save=(key,x)=>localStorage.setItem(key,JSON.stringify(x))
 let settings=load('settings',{mem:4096,wings:true,motion:true,java:'',client:'',full:false})
+settings.motion??=true
 settings.width??=1280
 settings.height??=720
 let trash=load('archivedPacks',[])
@@ -117,9 +118,9 @@ function persist(){
 }
 refresh()
 function syncFolders(list){
-  if(host&&list.length)call('syncFolders',{packs:list}).catch(e=>notice('Папка сборки: '+e.message))
+  if(host&&list.length)return call('syncFolders',{packs:list})
 }
-syncFolders(packs)
+Promise.resolve(syncFolders(packs)).catch(e=>notice('Папка сборки: '+e.message))
 host&&call('art').then(art=>{
   for(const [key,data] of Object.entries(art))document.documentElement.style.setProperty('--'+key,'url("'+data+'")')
   if(art.recovery_compass_20){
@@ -241,7 +242,7 @@ const actions={
   },
   github(){host.postMessage({op:'github'})},
   about(){
-    modal('UglyCraft 1.7.1','<h3>Неофициальный лаунчер Minecraft</h3><p>Проект EndoMaker13 не связан с Mojang или Microsoft и не одобрен ими.</p><p>Контакт разработчика — endomaker163@gmail.com</p><h3>Конфиденциальность</h3><p>Профили, скины и настройки хранятся на компьютере. При входе и запуске используются службы Microsoft, Xbox и Minecraft. Каталоги получают запросы поиска и параметры совместимости. Полный текст доступен в PRIVACY.md в папке лаунчера.</p>'+btn('close','Закрыть','violet'))
+    modal('UglyCraft 1.8.0','<h3>Неофициальный лаунчер Minecraft</h3><p>Проект EndoMaker13 не связан с Mojang или Microsoft и не одобрен ими.</p><p>Контакт разработчика — endomaker163@gmail.com</p><h3>Конфиденциальность</h3><p>Профили, скины и настройки хранятся на компьютере. При входе и запуске используются службы Microsoft, Xbox и Minecraft. Каталоги получают запросы поиска и параметры совместимости. Полный текст доступен в PRIVACY.md в папке лаунчера.</p>'+btn('close','Закрыть','violet'))
   },
   settings(v='0',continueEdit=false){
     if(continueEdit!==true){draft={...settings,themes:(settings.themes||[]).map(t=>({...t}))}}
@@ -371,7 +372,7 @@ function packRows(manage=false){
   const list=[...packs]
   if(settings.order==='По имени')list.sort((a,b)=>a.name.localeCompare(b.name))
   if(settings.order==='По последнему запуску')list.sort((a,b)=>(b.time||0)-(a.time||0))
-  return '<div class="list">'+list.map(p=>'<div class="row entry '+(pack===p?'chosen':'')+'"><img src="grass.png"><div class="grow">'+esc(p.name)+'<div class="hint">'+detail(p)+(p.build?' · '+esc(p.build):'')+'</div></div>'+btn('selectPack',p===pack?'Выбрана':'Выбрать',p===pack?'active':'',packs.indexOf(p))+(manage?btn('removePack','Удалить','',p.key):'')+'</div>').join('')+'</div>'+
+  return '<div class="list">'+list.map(p=>'<div class="row entry '+(pack===p?'chosen':'')+'"><img src="grass.png"><div class="grow">'+esc(p.name)+'<div class="hint">'+detail(p)+(p.build?' · '+esc(p.build):'')+'</div></div>'+btn('selectPack',p===pack?'Выбрана':'Выбрать',p===pack?'active':'',packs.indexOf(p))+btn('removePack','Удалить','removeBtn',p.key)+'</div>').join('')+'</div>'+
     (manage&&trash.length?'<h3 class="trashTitle">Удалённые сборки</h3><div class="list">'+trash.map(p=>'<div class="row entry"><div class="grow">'+esc(p.name)+'<div class="hint">'+detail(p)+'</div></div>'+btn('restorePack','Восстановить','',p.key)+'</div>').join('')+'</div>':'')
 }
 Object.assign(actions,{
@@ -389,7 +390,7 @@ Object.assign(actions,{
       await call('archivePack',{pack:p})
       packs=packs.filter(item=>item!==p)
       trash.unshift(p)
-      if(!packs.length){packs.push({key:crypto.randomUUID(),name:'Новая сборка',version:p.version,loader:'Vanilla'});syncFolders(packs)}
+      if(!packs.length){packs.push({key:crypto.randomUUID(),name:'Новая сборка',version:p.version,loader:'Vanilla'});await syncFolders(packs)}
       if(pack===p)pack=packs[0]
       persist();actions.myPacks()
     }finally{b.disabled=false}
@@ -418,3 +419,15 @@ Object.assign(actions,{
     return task('Minecraft · '+pack.name,'play',{user,pack,settings},'Проверка лицензии Minecraft…')
   }
 })
+
+// Only the skin and the path to its controls should reveal the arrows.
+const stage=$('.stage')
+let hideArrows
+stage.addEventListener('pointermove',e=>{
+  const r=actor.getBoundingClientRect()
+  const x=Math.abs((e.clientX-r.left)/r.width-.5),y=(e.clientY-r.top)/r.height
+  clearTimeout(hideArrows)
+  if(e.target.closest('.turn')||(x<.15&&y>.06&&y<.93))stage.classList.add('showTurns')
+  else hideArrows=setTimeout(()=>stage.classList.remove('showTurns'),300)
+})
+stage.addEventListener('pointerleave',()=>stage.classList.remove('showTurns'))

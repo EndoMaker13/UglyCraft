@@ -11,6 +11,34 @@ const catalogState = {
 }
 let mode='modpack', rows=[], creating=false, picked
 
+// Match public catalogue pages locally. Never send local filenames or mod lists.
+const iconPages=new Map()
+function iconKey(name){
+  return name.toLowerCase().replace(/\b(forge|fabric|neoforge|quilt)\b/g,'').replace(/[^a-z0-9]/g,'')
+}
+async function fillIcons(list,target,source){
+  for(let page=1;page<=3&&list.isConnected;page++){
+    const missing=[...list.querySelectorAll('.badge:not(:has(img))')]
+    if(!missing.length)return
+    const key=[source,target.loader,target.version,page].join(':')
+    if(!iconPages.has(key))iconPages.set(key,call('search',{source,pack:target,mode:'mod',scope:'both',query:'',page})
+      .then(({rows,pages})=>({icons:new Map(rows.filter(r=>r.icon).map(r=>[iconKey(r.name),r.icon])),pages})))
+    try{
+      const {icons,pages}=await iconPages.get(key)
+      if(!list.isConnected)return
+      for(const badge of missing){
+        const id=iconKey(badge.nextElementSibling.firstChild.textContent)
+        if(!id||!icons.has(id)||badge.querySelector('img'))continue
+        const img=new Image()
+        img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer'
+        img.onerror=()=>img.remove()
+        img.src=icons.get(id);badge.append(img)
+      }
+      if(page>=pages)return
+    }catch{iconPages.delete(key);return}
+  }
+}
+
 async function updateBuilds(){
   const req=++buildRequest
   const loader=$('input[name=loader]:checked').value, version=$('#game').value
@@ -49,19 +77,27 @@ async function updateBuilds(){
   }
 }
 
-function commitPack(){
+async function commitPack(){
   const version=$('#game').value, loader=$('input[name=loader]:checked').value
   const name=$('#name').value.trim()
   if(!name)throw Error('Введите название сборки.')
-  if(creating&&packs.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Это название занято. Выберите другое.')
+  const fresh=creating||(name!==pack.name&&!$('#renamePack')?.checked)
+  if((fresh||name!==pack.name)&&packs.some(p=>(fresh||p!==pack)&&p.name.toLowerCase()===name.toLowerCase()))throw Error('Это название занято. Выберите другое.')
   const build=loader!=='Vanilla'?$('#build').value:''
-  if(creating)packs.push(pack={key:crypto.randomUUID()})
-  Object.assign(pack,{name,version,loader})
-  if(build)pack.build=build
-  else delete pack.build
+  const next={...(fresh?{key:crypto.randomUUID()}:pack),name,version,loader}
+  if(build)next.build=build
+  else delete next.build
+  const screen=view
+  const controls=$$('[data-act=apply],[data-act=editMods]')
+  controls.forEach(b=>b.disabled=true)
+  try{await syncFolders([next])}finally{controls.forEach(b=>b.disabled=false)}
+  if(screen!==view)return false
+  if(fresh)packs.push(next)
+  else packs[packs.indexOf(pack)]=next
+  pack=next
   creating=false
   persist()
-  syncFolders([pack])
+  return true
 }
 
 function packTabs(active){
@@ -127,6 +163,7 @@ Object.assign(actions,{
     const defaults=['1.21.8','1.21.5','1.21.4','1.21.1','1.21','1.20.6','1.20.4','1.20.1','1.19.4','1.19.2','1.18.2','1.17.1','1.16.5','1.12.2','1.8.9','1.7.10']
     const screen=modal(creating?'Новая сборка':'Версия и моды',
       field('Название сборки','name',creating?'':pack.name,'text','maxlength="64" placeholder="Например, Приключения"')+
+      (creating?'':'<div id="nameMode" hidden>'+check('Переименовать текущую сборку и оставить её моды и миры','renamePack',false)+'<div class="hint" id="nameInfo"></div></div>')+
       loaderPicker()+'<div class="selectors"><label class="field">Minecraft Java<select id="game">'+option([...new Set([pack.version,...defaults])],pack.version)+'</select></label>'+
       '<label class="field">Версия загрузчика<select id="build"></select></label></div>'+
       '<div class="hint" id="buildInfo"></div><p id="offline"></p><div class="row">'+
@@ -134,6 +171,15 @@ Object.assign(actions,{
       btn('editMods','<span class="book"><i data-icon="book"></i></span>'+(creating?'Создать и добавить моды':'Сохранить и выбрать моды'),'grow')+'</div>'+
       (creating?'<p>Моды, настройки и миры будут храниться в отдельной папке.</p>'+btn('packs','К каталогу сборок'):
         '<p>После смены версии или загрузчика проверьте совместимость модов.</p><div class="row"><h3 class="grow">Мои сборки</h3>'+btn('newPack','＋ Создать')+'</div>'+packRows()))
+    if(!creating){
+      $('#name').oninput=$('#renamePack').onchange=()=>{
+        $('#nameMode').hidden=$('#name').value.trim()===pack.name
+        const fresh=!$('#nameMode').hidden&&!$('#renamePack').checked
+        $('#nameInfo').textContent=fresh?'Будет создана новая сборка с пустой папкой модов.':''
+        $('[data-act=editMods]').lastChild.textContent=fresh?'Создать и добавить моды':'Сохранить и выбрать моды'
+        $('[data-act=apply]').textContent=fresh?'Создать сборку':'Применить'
+      }
+    }
     $('.loaders').onchange=$('#game').onchange=updateBuilds
     updateBuilds()
     try{
@@ -146,8 +192,8 @@ Object.assign(actions,{
     }catch{if(view===screen)$('#offline').textContent='Нет связи с Mojang. Доступен встроенный список игры.'}
   },
   refreshBuilds:updateBuilds,
-  apply(){commitPack();dlg.close();notice('Выбрана сборка «'+pack.name+'»')},
-  editMods(){commitPack();return actions.mods()},
+  async apply(){if(!await commitPack())return;dlg.close();notice('Выбрана сборка «'+pack.name+'»')},
+  async editMods(){if(await commitPack())return actions.mods()},
   newPack(){return actions.versions('new')},
   packs(){mode='modpack';return actions.catalog()},
   myPacks(){
@@ -203,10 +249,14 @@ Object.assign(actions,{
     $('.play span').textContent='Статус'
     b.disabled=true;b.textContent='Загрузка…'
     try{
-      const result=await call('download',{pack,mode,source,project:r.id})
+      const target=pack
+      const result=await call('download',{pack:target,mode,source,project:r.id})
+      const catalog=load('mods:'+target.key,{})
+      catalog[result.file]={title:r.name,icon:r.icon}
+      save('mods:'+target.key,catalog)
       b.textContent='Установлено'
       if($('#status'))dlg.close()
-      notice(result)
+      notice(result.message)
     }catch(e){
       b.disabled=false;b.textContent='Установить'
       if($('#status'))dlg.close()
@@ -241,11 +291,67 @@ Object.assign(actions,{
     const release=$('#release').value
     installPack(await task('Установка · '+name,'download',{pack,mode:'modpack',source,project:id,release,releasePage:+page}))
   },
-  async installed(){
-    const screen=modal('Установленные моды · '+pack.name,'<div class="row">'+btn('catalog','‹ К каталогу')+btn('folder','Папка сборки')+'</div><div id="installed" class="list"></div>')
-    const mods=await call('installed',{pack})
-    if(view!==screen)return
-    $('#installed').innerHTML=mods.map(name=>'<div class="row entry"><div class="grow">'+esc(name)+'</div>'+btn('toggle',name.endsWith('.disabled')?'Включить':'Отключить','',name)+'</div>').join('')||'<p>В этой сборке пока нет модов.</p>'
+  async installed(scroll=0){
+    const target=pack
+    const screen=modal('Установленные моды · '+target.name,'<div class="row">'+btn('catalog','‹ К каталогу')+btn('folder','Папка сборки')+'<span class="by">'+detail(target)+'</span></div><div id="installed" class="list">Читаем файлы…</div>')
+    dlg.className='wide'
+    let mods
+    try{mods=await call('installed',{pack:target})}
+    catch(e){
+      if(view===screen)$('#installed').innerHTML='<p>'+esc(e.message)+'</p>'+btn('installed','Обновить')
+      return
+    }
+    if(view!==screen||target!==pack)return
+    const catalog=load('mods:'+target.key,{})
+    const list=$('#installed')
+    list.innerHTML=mods.map((m,i)=>{
+      const source=catalog[m.name.replace(/\.disabled$/i,'')]
+      const title=source?.title||m.title
+      const icon=m.icon||source?.icon
+      return '<div class="row entry modRow" title="'+esc(m.name)+'">'+
+        '<span class="badge">'+esc(title.slice(0,2).toUpperCase())+(icon?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(icon)+'">':'')+'</span>'+
+        '<div class="grow"><strong>'+esc(title)+'</strong><div class="hint">Версия '+esc(m.version)+'</div></div>'+
+        '<button role="switch" aria-label="'+esc(title)+'" aria-checked="'+m.enabled+'" class="lever" data-act="toggle" data-value="'+i+'"><span>'+(m.enabled?'Вкл':'Выкл')+'</span><i></i></button>'+
+        btn('removeMod','Удалить','removeBtn',i)+'</div>'
+    }).join('')||'<p>В этой сборке пока нет модов.</p>'
+    for(const img of list.querySelectorAll('img'))img.onerror=()=>img.remove()
+    list.state={target,mods,screen}
+    for(const source of ['CurseForge','Modrinth'])fillIcons(list,target,source)
+    body.scrollTop=Number(scroll)||0
   },
-  async toggle(name){await call('toggle',{name,pack});await actions.installed()}
+  async toggle(i,b){
+    const {target,mods,screen}=$('#installed').state
+    const mod=mods[i]
+    if(b.disabled||target!==pack)return
+    b.disabled=true
+    try{
+      await call('toggle',{pack:target,name:mod.name})
+      if(view!==screen)return
+      mod.name=mod.enabled?mod.name+'.disabled':mod.name.slice(0,-9)
+      mod.enabled=!mod.enabled
+      b.closest('.modRow').title=mod.name
+      b.setAttribute('aria-checked',mod.enabled)
+      b.firstChild.textContent=mod.enabled?'Вкл':'Выкл'
+    }finally{b.disabled=false}
+  },
+  removeMod(i){
+    if($('#installed .lever:disabled'))return
+    const {target,mods}=$('#installed').state
+    const m=mods[i],scroll=body.scrollTop
+    modal('Удалить мод?', '<h3>'+esc(m.title)+' · '+esc(m.version)+'</h3><p>Файл '+esc(m.name)+' будет удалён из сборки «'+esc(target.name)+'». Зависимости останутся. Отменить удаление нельзя.</p><div class="row">'+btn('installed','Отмена','grow',scroll)+btn('confirmMod','Удалить мод','danger grow')+'</div>')
+    dlg.className='confirmProfile'
+    $('[data-act=confirmMod]').selection={target,m,scroll,screen:view}
+  },
+  async confirmMod(_,b){
+    const {target,m,scroll,screen}=b.selection
+    if(b.disabled||target!==pack)return
+    b.disabled=true
+    try{
+      await call('removeMod',{pack:target,name:m.name})
+      const catalog=load('mods:'+target.key,{})
+      delete catalog[m.name.replace(/\.disabled$/i,'')]
+      save('mods:'+target.key,catalog)
+      if(view===screen)await actions.installed(scroll)
+    }finally{b.disabled=false}
+  }
 })

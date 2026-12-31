@@ -17,7 +17,7 @@ from minecraft_launcher_lib import microsoft_account as msa
 
 ROOT = Path.cwd()
 REDIRECT = 'http://localhost:47836/'
-AGENT = {'User-Agent': 'UglyCraftLauncher/1.7.1 (Windows; personal desktop client)'}
+AGENT = {'User-Agent': 'UglyCraftLauncher/1.8.0 (Windows; personal desktop client)'}
 M = 'https://api.modrinth.com/v2/'
 PUBLIC = 'https://api.modpacks.ch/public/'
 PAGE_SIZE = 50
@@ -333,5 +333,8 @@ def named_folder(pack, *, source=None, rename=False):
 
 def instance(pack):
     path=named_folder(pack)
-    (path/'mods').mkdir(exist_ok=True)
+    folder=path/'mods'
+    if folder.is_symlink() or folder.is_junction():
+        raise Problem('Папка mods не должна ссылаться на другую сборку.')
+    folder.mkdir(exist_ok=True)
     return path

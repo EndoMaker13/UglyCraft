@@ -8,8 +8,11 @@ const themePresets=[
   {id:'deep',name:'Глубины',glow:'#93d1df',sky:'#33516b',night:'#070c14',accent:'#7ff7ed'}
 ]
 const themeLabels={glow:'Свет',sky:'Фон',night:'Тени',accent:'Кнопки'}
+function seasonalTheme(now=new Date()){
+  return now<new Date(2027,0,8)?'christmas':'amethyst'
+}
 function currentTheme(options){
-  return [...themePresets,...(options.themes||[])].find(t=>t.id===options.theme)||themePresets[0]
+  return [...themePresets,...(options.themes||[])].find(t=>t.id===(options.theme||seasonalTheme()))||themePresets[0]
 }
 function themeInk(color){
   const [r,g,b]=color.slice(1).match(/../g).map(x=>{
@@ -33,7 +36,7 @@ function themePanel(){
   const card=x=>'<button class="themeCard" data-theme="'+esc(x.id)+'" aria-pressed="'+(x===t)+'">'+
     '<span style="background:radial-gradient(ellipse at 50% 85%,'+x.glow+','+x.sky+' 38%,'+x.night+' 82%)"><b style="background:'+x.accent+'"></b></span>'+
     '<strong>'+esc(x.name)+'</strong></button>'
-  $('#themes').innerHTML='<div class="row"><h3 class="grow">Темы</h3><button class="block" id="newTheme">+ Создать тему</button></div>'+
+  $('#themes').innerHTML='<div class="row"><h3 class="grow">Темы</h3><button class="block" id="autoTheme" aria-pressed="'+(!draft.theme)+'">Авто</button><button class="block" id="newTheme">+ Создать тему</button></div>'+
     '<div class="themeCards">'+[...themePresets,...draft.themes].map(card).join('')+'</div>'+
     (custom?'<div class="row themeName"><input class="grow" maxlength="24" aria-label="Название темы" id="themeName" value="'+esc(t.name)+'"><button class="block" id="removeTheme">Удалить</button></div>'+
     '<div class="colors">'+Object.entries(themeLabels).map(([k,label])=>'<label>'+label+'<input type="color" data-color="'+k+'" value="'+t[k]+'"></label>').join('')+'</div>':'')
@@ -43,6 +46,7 @@ function themePanel(){
     themePanel()
   }
   for(const el of $$('.themeCard'))el.onclick=()=>activate(el.dataset.theme)
+  $('#autoTheme').onclick=()=>activate(null)
   $('#newTheme').onclick=()=>{
     const item={...t,id:crypto.randomUUID(),name:'Моя тема '+(draft.themes.length+1)}
     draft.themes.push(item)

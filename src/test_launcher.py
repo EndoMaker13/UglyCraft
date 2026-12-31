@@ -63,6 +63,35 @@ with tempfile.TemporaryDirectory() as work:
         assert not marker.exists()
         assert main.handle(dict(op='restorePack',pack=temporary))
         assert marker.read_bytes()==b'world'
+        # Identical loader, Minecraft version and file name, separate instances.
+        def invoke(op, target=p, **args):
+            return main.handle(dict(op=op,pack=target,**args))
+        testmod=instance/'mods'/'shared.jar'
+        with ZipFile(testmod,'w') as z:
+            z.writestr('fabric.mod.json',json.dumps(dict(name='Local Example',version='2.3',icon={'64':'icon.png'})))
+            z.writestr('icon.png',(initial/'ui/compass.png').read_bytes())
+        assert invoke('installed',other)==[]
+        mod=invoke('installed')[0]
+        assert mod['enabled'] and mod['icon'].startswith('data:image/png') and mod['title']=='Local Example' and mod['version']=='2.3'
+        second=services.instance(other)/'mods'/testmod.name
+        with ZipFile(second,'w') as z:
+            z.writestr('mcmod.info',json.dumps([dict(name='Legacy',version='1.0')]))
+        assert invoke('toggle',name=testmod.name)
+        assert not invoke('installed')[0]['enabled'] and invoke('installed',other)[0]['title']=='Legacy'
+        assert invoke('toggle',name='shared.jar.disabled')
+        for name in ('../shared.jar','a.jar:alt.jar','mods/shared.jar','world.dat'):
+            try:
+                invoke('removeMod',name=name)
+                assert False
+            except services.Problem:
+                pass
+        assert invoke('removeMod',name=testmod.name) and not testmod.exists() and second.exists()
+        with ZipFile(second,'w') as z:
+            z.writestr('META-INF/mods.toml','[[mods]]\ndisplayName="Neo"\nversion="${file.jarVersion}"')
+            z.writestr('META-INF/MANIFEST.MF','Implementation-Version: 5.2')
+        assert invoke('installed',other)[0]['version']=='5.2'
+        invoke('toggle',other,name=second.name)
+        assert invoke('removeMod',other,name='shared.jar.disabled') and not invoke('installed',other)
     finally:
         os.chdir(old_cwd)
     with patch('services.requests.get') as request:

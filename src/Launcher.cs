@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 
-[assembly: System.Reflection.AssemblyFileVersion("1.7.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.8.0.0")]
 [assembly: System.Reflection.AssemblyProduct("UglyCraft")]
 
 class Launcher : Form {
