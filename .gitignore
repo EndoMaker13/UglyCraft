@@ -1,0 +1,17 @@
+/build/
+/runtime/
+*.exe
+*.dll
+*.zip
+*.pyc
+__pycache__/
+/ui/items/
+/ui/atlas.png
+/ui/logo.png
+/ui/loaders/Vanilla.png
+/src/vanilla/
+/src/icons.ps1
+/src/items.ps1
+*.dat
+*.log
+.env

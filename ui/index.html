@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://cdn.modrinth.com https://*.forgecdn.net https://apps.modpacks.ch https://files.feed-the-beast.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>UglyCraft</title><link rel="icon" href="app.ico">
+<link href="style.css" rel="stylesheet"></head><body>
+<header><div class="brand"><b>UC</b>UglyCraft</div>
+<div class="windows"><button data-act="fullscreen" title="На весь экран (F11)" aria-label="На весь экран"><i data-icon="expand"></i></button><button data-act="mini" title="Свернуть">─</button><button data-act="maxi" title="Развернуть">□</button><button data-act="exit" title="Закрыть">✕</button></div></header>
+<main>
+<div class="rays"></div><div id="dust"></div><div id="fog"></div>
+<div class="tools">
+<button class="block profile" data-act="accounts"><canvas width="64" height="64" id="face"></canvas><div><strong id="nick">Player</strong><small id="kind">Локальный профиль</small></div><i data-icon="down"></i></button>
+<button class="block square" data-act="settings" title="Настройки" aria-label="Настройки"><i data-icon="gear"></i></button>
+</div>
+<nav>
+<button class="tile" data-act="packs"><div class="art bundle"><i data-icon="box"></i></div><div class="label"><i data-icon="box"></i>Сборки</div></button>
+<button class="tile wardrobeTile" data-act="skin"><div class="art armor" aria-hidden="true">
+<i data-icon="shirt"></i><span class="dye helmet"></span><span class="dye coat"></span><span class="dye boots"></span>
+</div><div class="label"><i data-icon="shirt"></i>Гардероб</div></button>
+</nav>
+<div class="stage">
+<div class="shadow"></div><canvas id="actor" width="1472" height="920" aria-label="Персонаж"></canvas>
+<button class="turn left" data-act="left" aria-label="Повернуть влево" title="Повернуть влево"><i data-icon="rotate"></i></button>
+<button class="turn right" data-act="right" aria-label="Повернуть вправо" title="Повернуть вправо"><i data-icon="rotate"></i></button>
+</div>
+<footer>
+<button class="block selected" data-act="versions"><span class="book"><i data-icon="book"></i></span><div><small>ВЕРСИЯ И МОДЫ</small><strong id="packname">Выживание</strong><span id="packmeta">Fabric • 1.21.1</span></div><i data-icon="up"></i></button>
+<button class="block violet play" data-act="play"><i data-icon="play"></i><span aria-live="polite">Играть</span><progress id="launchBar" aria-label="Запуск Minecraft" hidden></progress></button>
+<button class="block square" data-act="folder" title="Папка сборки" aria-label="Папка сборки"><i data-icon="folder"></i></button>
+</footer>
+<button class="version" data-act="about">v1.5.0 · О проекте</button>
+<div class="disclaimer">Неофициальный лаунчер Minecraft. Не связан с Mojang или Microsoft и не одобрен ими.</div>
+</main>
+<dialog><div class="dialogtitle"><h2></h2><button class="close" data-act="close" aria-label="Закрыть">✕</button></div><section></section></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="capeFile" accept="image/png" hidden>
+<input type="file" id="png" accept="image/png" hidden>
+<script src="hero.js"></script><script src="themes.js"></script><script src="main.js"></script><script src="library.js"></script><script src="catalog.js"></script>
+</body></html>
