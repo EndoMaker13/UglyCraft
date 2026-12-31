@@ -146,7 +146,7 @@ def options(session, settings, folder, java):
     memory = int(settings['mem'])
     if not 512 <= memory <= memory_limit():
         raise Problem('Проверьте объём памяти в настройках Java.')
-    return dict(username=name, uuid=uid, token=token, launcherName='UglyCraft', launcherVersion='1.8.0',
+    return dict(username=name, uuid=uid, token=token, launcherName='UglyCraft', launcherVersion='1.8.1',
                 gameDirectory=str(folder), executablePath=java, enableLoggingConfig=True,
                 jvmArguments=[f'-Xmx{memory}M', '-Dlog4j2.formatMsgNoLookups=true'],
                 customResolution=True, resolutionWidth=str(int(settings['width'])),

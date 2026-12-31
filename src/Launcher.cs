@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 
-[assembly: System.Reflection.AssemblyFileVersion("1.8.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.8.1.0")]
 [assembly: System.Reflection.AssemblyProduct("UglyCraft")]
 
 class Launcher : Form {
@@ -219,6 +219,8 @@ class Launcher : Form {
                 var size=DisplaySize();
                 panel.CoreWebView2.PostWebMessageAsJson(json.Serialize(new {id=data["id"],result=new {width=size.Width,height=size.Height}}));
                 return;
+            case "prismSite": Process.Start("https://prismlauncher.org/download/windows/"); return;
+            case "playPrism":
             case "play":
                 var display=DisplaySize();
                 var settings=(System.Collections.Generic.Dictionary<string,object>)data["settings"];
@@ -237,9 +239,10 @@ class Launcher : Form {
                 return;
             case "import":
             case "export":
+            case "choosePrism":
             case "java":
                 using (FileDialog dialog=op=="export"?(FileDialog)new SaveFileDialog():new OpenFileDialog()) {
-                    dialog.Filter = op=="java"?"Java|java.exe;javaw.exe":op=="export"?"UglyCraft (*.zip)|*.zip":"Modrinth, CurseForge, FTB, UglyCraft|*.mrpack;*.zip;*.json";
+                    dialog.Filter = op=="choosePrism"?"Prism Launcher|prismlauncher.exe":op=="java"?"Java|java.exe;javaw.exe":op=="export"?"UglyCraft (*.zip)|*.zip":"Modrinth, CurseForge, FTB, UglyCraft|*.mrpack;*.zip;*.json";
                     if (op=="export") dialog.FileName="UglyCraft.zip";
                     bool ok=dialog.ShowDialog(this)==DialogResult.OK;
                     if(!ok || op=="java"){

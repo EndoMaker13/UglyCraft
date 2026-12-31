@@ -12,6 +12,7 @@ import base64
 import game
 import packs
 import mods
+import prism
 from services import named_folder, namemc_texture, Problem, api, secret, login, publish, instance, search, CLIENT_ID, loader_versions
 
 stream_lock = threading.Lock()
@@ -60,6 +61,20 @@ def handle(d):
         return local_art()
     if op == 'init':
         return {'microsoft': bool(CLIENT_ID),'memory':game.memory_limit()}
+    if op=='choosePrism':
+        path=Path(d['path'])
+        if not path.is_absolute() or path.name.lower()!='prismlauncher.exe' or not path.is_file():
+            raise Problem('Выберите prismlauncher.exe.')
+        game.write_atomic(Path.cwd()/'prism-path.txt',str(path).encode('utf8'))
+        return True
+    if op=='prismInfo':
+        return bool(prism.executable())
+    if op=='openPrism':
+        exe=prism.executable()
+        if not exe:
+            raise Problem('Укажите prismlauncher.exe в настройках служб.')
+        os.startfile(str(exe))
+        return True
     if op=='nameTexture':
         return namemc_texture(d['value'],d['kind'])
     if op == 'packReleases':
@@ -123,6 +138,8 @@ def handle(d):
             return packs.import_pack(Path(d['path']), pack, status)
         if op == 'installJava':
             return game.install_java(pack,status)
+        if op == 'playPrism':
+            return prism.launch(pack,d['settings'],status)
         if op == 'play':
             return game.launch(d['user'], d['settings'], pack, status)
         raise Problem('Неизвестная команда.')

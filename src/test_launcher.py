@@ -94,6 +94,32 @@ with tempfile.TemporaryDirectory() as work:
         assert invoke('removeMod',other,name='shared.jar.disabled') and not invoke('installed',other)
     finally:
         os.chdir(old_cwd)
+    import prism
+    prism_root=root/'prism-test'/'instances'
+    opts=dict(mem=2048,width=1280,height=720)
+    example=dict(p,loader='Forge',version='1.7.10',build='1.7.10-10.13.4.1614-1.7.10',key='c28177f7-c62e-49ab-ab97-b1177f336139')
+    src=services.instance(example)
+    (src/'mods'/'one.jar').write_bytes(b'mod')
+    (src/'saves').mkdir()
+    (src/'saves'/'world').write_bytes(b'old')
+    meta={'versions':[dict(version='10.13.4.1614',requires=[dict(uid='net.minecraft',equals='1.7.10')])]}
+    with patch('prism.api',return_value=meta):
+        dest=prism.prepare(prism_root,example,opts,lambda *a:None)
+    assert json.loads((dest/'mmc-pack.json').read_text())['components'][-1]['version']=='10.13.4.1614'
+    replica=dest/'minecraft'
+    (replica/'saves'/'world').write_bytes(b'new')
+    (src/'mods'/'one.jar').rename(src/'mods'/'one.jar.disabled')
+    (replica/'mods'/'unmanaged.jar').write_bytes(b'external')
+    exe=root/'prismlauncher.exe'
+    with patch('prism.executable',return_value=exe),patch('prism.directory',return_value=prism_root),patch('prism.subprocess.Popen') as popen:
+        prism.launch(example,opts,lambda *a:None)
+        assert popen.call_args.args[0]==[str(exe),'--launch',dest.name]
+    assert not (replica/'mods'/'one.jar').exists() and (replica/'mods'/'one.jar.disabled').read_bytes()==b'mod'
+    assert (replica/'saves'/'world').read_bytes()==b'new' and (src/'saves'/'world').read_bytes()==b'old'
+    assert (replica/'mods'/'unmanaged.jar').read_bytes()==b'external'
+    assert prism.components(dict(example,loader='Vanilla'))==[dict(uid='net.minecraft',version='1.7.10',important=True)]
+    with patch('prism.api',return_value=dict(versions=[dict(version='0.16.0')])):
+        assert prism.components(dict(p,build='0.16.0'))[1]['uid']=='net.fabricmc.intermediary'
     with patch('services.requests.get') as request:
         response=request.return_value.__enter__.return_value
         response.status_code=200
