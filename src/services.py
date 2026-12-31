@@ -16,7 +16,7 @@ from minecraft_launcher_lib import microsoft_account as msa
 
 ROOT = Path.cwd()
 REDIRECT = 'http://localhost:47836/'
-AGENT = {'User-Agent': 'UglyCraftLauncher/1.5 (Windows; personal desktop client)'}
+AGENT = {'User-Agent': 'UglyCraftLauncher/1.6 (Windows; personal desktop client)'}
 M = 'https://api.modrinth.com/v2/'
 PUBLIC = 'https://api.modpacks.ch/public/'
 PAGE_SIZE = 50
@@ -152,6 +152,34 @@ def publish(client, user, skin):
                       files={'file': ('skin.png', data, 'image/png')}, timeout=30)
     r.raise_for_status()
     return 'Скин опубликован в Minecraft'
+
+
+def namemc_texture(value,kind):
+    if kind not in ('skin','cape'):
+        raise Problem('Выберите скин или плащ.')
+    key=value.strip()
+    if not re.fullmatch('[a-fA-F0-9]{16}',key):
+        link=urlparse(key)
+        if link.scheme!='https' or not re.fullmatch(r'(?:[a-z0-9-]+\.)?namemc\.com',link.hostname or ''):
+            raise Problem('Укажите ссылку NameMC или ID из 16 символов.')
+        match=re.fullmatch(r'/(?:'+kind+r'/([a-fA-F0-9]{16})/?|i/([a-fA-F0-9]{16})\.png)',link.path)
+        if not match:
+            raise Problem('Откройте страницу отдельного скина или плаща и скопируйте адрес.')
+        key=match[1] or match[2]
+    with requests.get('https://s.namemc.com/i/'+key.lower()+'.png',timeout=15,stream=True,allow_redirects=False,headers=AGENT) as response:
+        if response.status_code!=200:
+            raise Problem('NameMC не отдал PNG. Проверьте ссылку или загрузите файл вручную.')
+        data=bytearray()
+        for chunk in response.iter_content(16384):
+            data.extend(chunk)
+            if len(data)>262144:
+                break
+    if not data.startswith(b'\x89PNG\r\n\x1a\n') or len(data)>262144:
+        raise Problem('Не удалось получить PNG от NameMC.')
+    size=(int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big'))
+    if size not in ([(64,64),(64,32)] if kind=='skin' else [(64,32),(10,16)]):
+        raise Problem('Размер PNG не подходит для выбранной вкладки.')
+    return dict(name='NameMC '+key,src='data:image/png;base64,'+base64.b64encode(data).decode())
 
 
 def api(url, **params):

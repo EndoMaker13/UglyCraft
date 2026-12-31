@@ -38,9 +38,6 @@ function call(op,data={}){
 host?.addEventListener('message',({data:d})=>{
   if(d.eventName==='fullscreen'){
     fullscreen=d.enabled
-    const button=$('[data-act=fullscreen]')
-    button.title=fullscreen?'Вернуть окно (F11)':'На весь экран (F11)'
-    button.setAttribute('aria-pressed',fullscreen)
     return
   }
   if(d.event==='status'){progress(d);return}
@@ -121,11 +118,27 @@ function persist(){
 refresh()
 host&&call('art').then(art=>{
   for(const [key,data] of Object.entries(art))document.documentElement.style.setProperty('--'+key,'url("'+data+'")')
+  if(art.recovery_compass_20){
+    const img=new Image()
+    img.alt='';img.src=art.recovery_compass_20
+    $('.brand b').replaceWith(img)
+    host.postMessage({op:'compass',png:img.src})
+  }
   if(art.bundle)document.body.classList.add('bundleReady')
   if(art.enchanted_book)document.body.classList.add('bookReady')
   if(art.leather_chestplate)document.body.classList.add('armorReady')
 }).catch(()=>{})
-host&&call('init').then(x=>microsoft=x.microsoft).catch(e=>notice(e.message))
+let maxMemory=4096
+const init=host&&call('init').then(x=>{
+  microsoft=x.microsoft
+  maxMemory=x.memory
+  settings.mem=Math.min(settings.mem,maxMemory)
+  if($('#mem')){
+    $('#mem').max=maxMemory
+    $('#mem').value=Math.min(draft.mem,maxMemory)
+    $('#mem').oninput()
+  }
+}).catch(e=>notice(e.message))
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-act]')
   if(!b)return
@@ -222,8 +235,9 @@ const actions={
       await task('Публикация скина','publish',{user,client:settings.client,skin:user.skin||baseSkin.toDataURL()})
     }
   },
+  github(){host.postMessage({op:'github'})},
   about(){
-    modal('UglyCraft 1.5','<h3>Неофициальный лаунчер Minecraft</h3><p>Проект EndoMaker13 не связан с Mojang или Microsoft и не одобрен ими.</p><p>Контакт разработчика — endomaker163@gmail.com</p><h3>Конфиденциальность</h3><p>Профили, скины и настройки хранятся на компьютере. При входе и запуске используются службы Microsoft, Xbox и Minecraft. Каталоги получают запросы поиска и параметры совместимости. Полный текст доступен в PRIVACY.md в папке лаунчера.</p>'+btn('close','Закрыть','violet'))
+    modal('UglyCraft 1.6','<h3>Неофициальный лаунчер Minecraft</h3><p>Проект EndoMaker13 не связан с Mojang или Microsoft и не одобрен ими.</p><p>Контакт разработчика — endomaker163@gmail.com</p><h3>Конфиденциальность</h3><p>Профили, скины и настройки хранятся на компьютере. При входе и запуске используются службы Microsoft, Xbox и Minecraft. Каталоги получают запросы поиска и параметры совместимости. Полный текст доступен в PRIVACY.md в папке лаунчера.</p>'+btn('close','Закрыть','violet'))
   },
   settings(v='0',continueEdit=false){
     if(continueEdit!==true){draft={...settings,themes:(settings.themes||[]).map(t=>({...t}))}}
@@ -237,7 +251,7 @@ const actions={
       check('Задать размер окна вручную','customSize',options.customSize)+
       '<div class="columns" id="dimensions">'+field('Ширина','width',options.width,'number','min="640" max="16384"')+field('Высота','height',options.height,'number','min="360" max="16384"')+'</div>'+
       check('Полный экран игры (разрешение монитора)','full',options.full)+check('Показывать снапшоты','snap',options.snap),
-      '<h3>Память Java</h3><label class="ramLabel" for="mem">Максимум ОЗУ <output id="ramValue"></output></label><input id="mem" type="range" min="512" max="'+Math.max(32768,options.mem)+'" step="256" value="'+options.mem+'">'+field('Путь к java.exe или javaw.exe','java',options.java,'text','readonly placeholder="Автоматически"')+'<div class="row">'+btn('chooseJava','Обзор')+btn('autoJava','Автоматически')+'</div><div class="entry javaSetup"><h3>Minecraft '+esc(pack.version)+'</h3><p id="javaInfo">Определяем версию Java…</p>'+btn('installJava','Установить нужную Java','violet')+'</div>',
+      '<h3>Память Java</h3><label class="ramLabel" for="mem">Максимум ОЗУ <output id="ramValue"></output></label><input id="mem" type="range" min="512" max="'+maxMemory+'" step="256" value="'+options.mem+'">'+field('Путь к java.exe или javaw.exe','java',options.java,'text','readonly placeholder="Автоматически"')+'<div class="row">'+btn('chooseJava','Обзор')+btn('autoJava','Автоматически')+'</div><div class="entry javaSetup"><h3>Minecraft '+esc(pack.version)+'</h3><p id="javaInfo">Определяем версию Java…</p>'+btn('installJava','Установить нужную Java','violet')+'</div>',
       '<h3>Подключение сервисов</h3><div class="list"><div class="entry">Modrinth<div class="hint">Прямой доступ</div></div><div class="entry">CurseForge и FTB<div class="hint">Через открытый каталог Modpacks.ch</div></div><div class="entry">Microsoft<div class="hint">'+(microsoft?'Вход через браузер':'Ожидает подключения разработчиком')+'</div></div></div>'
     ]
     if(v==='5'){applyTheme(settings);return actions.accounts()}
@@ -246,7 +260,7 @@ const actions={
     if(v==='3'){
       const slider=$('#mem')
       slider.oninput=()=>{
-        $('#ramValue').textContent=(slider.value/1024).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ГБ · '+slider.value+' МБ'
+        $('#ramValue').textContent=(slider.value/1024).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ГБ · '+slider.value+' МБ из '+(maxMemory/1024).toLocaleString('ru-RU')+' ГБ'
         slider.style.setProperty('--level',100*(slider.value-slider.min)/(slider.max-slider.min)+'%')
       }
       slider.oninput()
@@ -294,7 +308,7 @@ function readSettings(){
     next[el.id]=el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?Number(el.value):el.value.trim()
   }
   if(!next.customSize){next.width=next.width||1280;next.height=next.height||720}
-  for(let [key,min,max] of [['mem',512,131072],...(next.customSize?[['width',640,16384],['height',360,16384]]:[])]){
+  for(let [key,min,max] of [['mem',512,maxMemory],...(next.customSize?[['width',640,16384],['height',360,16384]]:[])]){
     if(!Number.isInteger(next[key])||next[key]<min||next[key]>max)throw Error('Введите целое число от '+min+' до '+max)
   }
   draft=next

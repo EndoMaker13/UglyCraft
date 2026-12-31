@@ -152,7 +152,7 @@ $('#png').onchange=async e=>{
 
 function wardrobeTabs(cloaks){
   return '<div class="tabs wardrobeTabs">'+btn('skin','Скины',cloaks?'':'active')+
-    (!user.uuid?btn('capes','Плащи',cloaks?'active':''):'')+btn('accounts','Профили')+'</div>'
+    (!user.uuid?btn('capes','Плащи',cloaks?'active':''):'')+btn('nameMC','NameMC ↗','',cloaks?'cape':'skin')+btn('accounts','Профили')+'</div>'
 }
 
 function designCape(name,base,edge,light,pattern){
@@ -212,7 +212,7 @@ Object.assign(actions,{
     model.src=user.skin||baseSkin.toDataURL()
   },
   wearCape(i){
-    const scroll=$('.skins').scrollTop
+    const scroll=$('.skins')?.scrollTop||0
     user.cape=allCapes()[i].src
     persist();actions.capes();$('.skins').scrollTop=scroll
   },
@@ -247,3 +247,55 @@ $('#capeFile').onchange=async e=>{
     actions.wearCape(allCapes().findIndex(x=>x.src===src))
   }catch{notice('Проверьте PNG плаща и его размеры.')}finally{URL.revokeObjectURL(url)}
 }
+
+Object.assign(actions,{
+  nameMC(kind){
+    const cape=kind==='cape'
+    modal('NameMC · '+(cape?'Плащи':'Скины'),'<div class="row">'+btn(cape?'capes':'skin','‹ Гардероб')+btn('browseName','Открыть каталог','violet grow',kind)+btn('externalName','В браузере','',kind)+'</div>'+
+      '<div class="namePanel"><h3>Примерить по ссылке</h3><p>Откройте карточку в каталоге и нажмите «Примерить в UglyCraft». Можно также вставить ссылку или ID вручную.</p>'+
+      '<div class="row"><input class="grow" id="nameLink" placeholder="https://namemc.com/'+kind+'/…" maxlength="512">'+btn('applyName','Примерить','violet',kind)+'</div></div>'+
+      '<p>Каталог работает через сайт NameMC. Если сайт недоступен, скачайте PNG в браузере и добавьте файл.</p>'+btn(cape?'uploadCape':'upload','Добавить PNG'))
+    $('#nameLink').onkeydown=e=>{if(e.key==='Enter')$('[data-act=applyName]').click()}
+  },
+  externalName(kind){host.postMessage({op:'nameExternal',kind})},
+  async browseName(kind){
+    const link=await call('nameBrowser',{kind})
+    if(!link||!$('#nameLink'))return
+    $('#nameLink').value=link
+    return actions.applyName(kind,$('[data-act=applyName]'))
+  },
+  async applyName(kind,b){
+    if(b.disabled)return
+    b.disabled=true;b.textContent='Загрузка…'
+    const screen=view
+    try{
+      const data=await call('nameTexture',{kind,value:$('#nameLink').value.trim()})
+      const img=new Image()
+      img.src=data.src;await img.decode()
+      if(screen!==view||!dlg.open)return
+      const cape=kind==='cape', c=surface(64,cape?32:64),g=c.getContext('2d')
+      if(cape&&img.width===10){g.drawImage(img,1,1);g.drawImage(img,12,1)}
+      else g.drawImage(img,0,0)
+      if(!cape&&img.height===32){
+        // Mirror legacy right limbs onto the left side in the modern layout.
+        for(const [x,y] of [[0,16],[40,32]])for(const [a,d,w,h] of [[4,4,4,4],[8,8,4,4],[0,8,4,12],[4,4,4,12],[8,0,4,12],[12,12,4,12]]){
+          const top=h===4?0:4
+          g.save();g.translate(y+d+w,48+top);g.scale(-1,1)
+          g.drawImage(img,x+a,16+top,w,h,0,0,w,h);g.restore()
+        }
+      }
+      const src=c.toDataURL()
+      if(cape){
+        if(!allCapes().some(x=>x.src===src)){
+          const next=[{name:data.name,src},...importedCapes]
+          save('capes',next);importedCapes=next
+        }
+        actions.wearCape(allCapes().findIndex(x=>x.src===src))
+      }else{
+        remember(data.name,src)
+        actions.wear(skinList().findIndex(x=>x.src===src))
+      }
+      notice('Добавлено в гардероб')
+    }finally{b.disabled=false;b.textContent='Примерить'}
+  }
+})

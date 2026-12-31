@@ -11,7 +11,7 @@ import requests
 import base64
 import game
 import packs
-from services import Problem, api, secret, login, publish, instance, search, CLIENT_ID, loader_versions
+from services import namemc_texture, Problem, api, secret, login, publish, instance, search, CLIENT_ID, loader_versions
 
 stream_lock = threading.Lock()
 install_lock = threading.Lock()
@@ -40,7 +40,7 @@ def local_art():
                 continue
             try:
                 with zipfile.ZipFile(path) as jar:
-                    names=['bundle','enchanted_book','leather_helmet','leather_chestplate','leather_boots']
+                    names=['recovery_compass_20','bundle','enchanted_book','leather_helmet','leather_chestplate','leather_boots']
                     names.extend([k+'_overlay' for k in names if k.startswith('leather_')])
                     for name in names:
                         key='assets/minecraft/textures/item/'+name+'.png'
@@ -58,7 +58,9 @@ def handle(d):
     if op == 'art':
         return local_art()
     if op == 'init':
-        return {'microsoft': bool(CLIENT_ID)}
+        return {'microsoft': bool(CLIENT_ID),'memory':game.memory_limit()}
+    if op=='nameTexture':
+        return namemc_texture(d['value'],d['kind'])
     if op == 'packReleases':
         return packs.pack_releases(d['source'], d['project'], d.get('page',1))
     if op == 'loaders':

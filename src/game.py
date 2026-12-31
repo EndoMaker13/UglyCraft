@@ -18,6 +18,17 @@ import minecraft_launcher_lib as mc
 from services import ROOT, Problem, licensed_session, instance, api, validate
 
 
+def memory_limit():
+    kib=ctypes.c_ulonglong()
+    if ctypes.windll.kernel32.GetPhysicallyInstalledSystemMemory(ctypes.byref(kib)) and kib.value:
+        return max(512,kib.value//1024//256*256)
+    info=(ctypes.c_ulonglong*8)()
+    info[0]=ctypes.sizeof(info)
+    if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(info)):
+        return max(512,info[1]//(256*1024**2)*256)
+    raise Problem('Windows не сообщила объём ОЗУ.')
+
+
 def java_info(pack):
     version=validate(pack)['version']
     lib=ROOT/'minecraft'
@@ -133,9 +144,9 @@ def options(session, settings, folder, java):
     if not 640<=int(settings['width'])<=16384 or not 360<=int(settings['height'])<=16384:
         raise Problem('Проверьте разрешение в настройках Minecraft.')
     memory = int(settings['mem'])
-    if not 512 <= memory <= 131072:
+    if not 512 <= memory <= memory_limit():
         raise Problem('Проверьте объём памяти в настройках Java.')
-    return dict(username=name, uuid=uid, token=token, launcherName='UglyCraft', launcherVersion='1.5',
+    return dict(username=name, uuid=uid, token=token, launcherName='UglyCraft', launcherVersion='1.6',
                 gameDirectory=str(folder), executablePath=java, enableLoggingConfig=True,
                 jvmArguments=[f'-Xmx{memory}M', '-Dlog4j2.formatMsgNoLookups=true'],
                 customResolution=True, resolutionWidth=str(int(settings['width'])),

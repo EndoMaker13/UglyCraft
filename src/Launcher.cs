@@ -136,11 +136,78 @@ class Launcher : Form {
             return new Size(mode.width,mode.height);
         return screen.Bounds.Size;
     }
+    [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr handle);
+    void LocalCompass(string png) {
+        try {
+            if(png.Length>90000 || !png.StartsWith("data:image/png;base64,")) return;
+            using(var stream=new MemoryStream(Convert.FromBase64String(png.Substring(22))))
+            using(var img=new Bitmap(stream)) {
+                if(img.Width!=16 || img.Height!=16) return;
+                using(var scaled=new Bitmap(64,64))
+                using(var g=Graphics.FromImage(scaled)) {
+                    g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+                    g.PixelOffsetMode=System.Drawing.Drawing2D.PixelOffsetMode.Half;
+                    g.DrawImage(img,0,0,64,64);
+                    var handle=scaled.GetHicon();
+                    try { Icon=(Icon)Icon.FromHandle(handle).Clone(); }
+                    finally { DestroyIcon(handle); }
+                }
+            }
+        } catch(ArgumentException) {} catch(FormatException) {}
+    }
+    static bool NameTarget(string url) {
+        Uri u;
+        return Uri.TryCreate(url,UriKind.Absolute,out u) && u.Scheme=="https" &&
+            (u.Host=="namemc.com" || u.Host.EndsWith(".namemc.com",StringComparison.OrdinalIgnoreCase));
+    }
+    void BrowseTextures(bool cape, object request) {
+        string start="https://namemc.com/"+(cape?"capes":"minecraft-skins");
+        var window=new Form {Text="NameMC · UglyCraft",StartPosition=FormStartPosition.CenterParent,
+            Size=new Size(Math.Min(1110,Width),Math.Min(800,Height)),MinimumSize=new Size(650,430),
+            Icon=Icon,BackColor=Color.FromArgb(35,31,53)};
+        var site=new WebView2 {Dock=DockStyle.Fill};
+        var bar=new FlowLayoutPanel {Dock=DockStyle.Top,Height=50,Padding=new Padding(5)};
+        var back=new Button {Text="‹ Назад",Width=80,Height=32,BackColor=Color.Lavender};
+        var open=new Button {Text="В браузере",Width=108,Height=32,BackColor=Color.Lavender};
+        var add=new Button {Text="Выберите "+(cape?"плащ":"скин"),Width=200,Height=32,Enabled=false,BackColor=Color.MediumPurple};
+        bar.Controls.AddRange(new Control[]{back,open,add});
+        window.Controls.Add(site);window.Controls.Add(bar);
+        string selected="";
+        window.FormClosed+=delegate{
+            if(!IsDisposed)panel.CoreWebView2.PostWebMessageAsJson(json.Serialize(new {id=request,result=selected}));
+        };
+        window.Shown+=async delegate{
+            try {
+                await site.EnsureCoreWebView2Async(panel.CoreWebView2.Environment);
+                var web=site.CoreWebView2;
+                web.Settings.IsWebMessageEnabled=false;
+                web.Settings.AreHostObjectsAllowed=false;
+                web.NavigationStarting+=(s,e)=>{ e.Cancel=!NameTarget(e.Uri); };
+                web.NewWindowRequested+=(s,e)=>{e.Handled=true;if(NameTarget(e.Uri))web.Navigate(e.Uri);};
+                web.PermissionRequested+=(s,e)=>{e.State=CoreWebView2PermissionState.Deny;};
+                web.SourceChanged+=delegate{
+                    bool valid=NameTarget(web.Source) && System.Text.RegularExpressions.Regex.IsMatch(
+                        new Uri(web.Source).AbsolutePath,"^/"+(cape?"cape":"skin")+"/[0-9a-fA-F]{16}/?$");
+                    add.Enabled=valid;
+                    add.Text=valid?"Примерить в UglyCraft":"Выберите "+(cape?"плащ":"скин");
+                };
+                add.Click+=delegate {selected=web.Source;window.Close();};
+                back.Click+=delegate {if(web.CanGoBack)web.GoBack();else web.Navigate(start);};
+                open.Click+=delegate {Process.Start(NameTarget(web.Source)?web.Source:start);};
+                web.Navigate(start);
+            } catch(Exception) { if(!window.IsDisposed)window.Close(); }
+        };
+        using(window)window.ShowDialog(this);
+    }
     void Message(object sender, CoreWebView2WebMessageReceivedEventArgs e) {
         if (e.Source!=page) return;
         var data=json.Deserialize<System.Collections.Generic.Dictionary<string,object>>(e.WebMessageAsJson);
         string op=(string)data["op"];
         switch(op) {
+            case "github": Process.Start("https://github.com/EndoMaker13/UglyCraft"); return;
+            case "compass": LocalCompass((string)data["png"]); return;
+            case "nameBrowser": BeginInvoke((Action)(()=>BrowseTextures((string)data["kind"]=="cape",data["id"]))); return;
+            case "nameExternal": Process.Start((string)data["kind"]=="cape"?"https://namemc.com/capes":"https://namemc.com/minecraft-skins"); return;
             case "display":
                 var size=DisplaySize();
                 panel.CoreWebView2.PostWebMessageAsJson(json.Serialize(new {id=data["id"],result=new {width=size.Width,height=size.Height}}));

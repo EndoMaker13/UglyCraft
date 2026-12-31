@@ -55,6 +55,26 @@ with tempfile.TemporaryDirectory() as work:
         assert marker.read_bytes()==b'world'
     finally:
         os.chdir(old_cwd)
+    with patch('services.requests.get') as request:
+        response=request.return_value.__enter__.return_value
+        response.status_code=200
+        response.iter_content.return_value=[(initial/'ui/grass.png').read_bytes()]
+        assert services.namemc_texture('https://namemc.com/skin/0123456789abcdef','skin')['src'].startswith('data:image/png')
+        assert request.call_args.args[0]=='https://s.namemc.com/i/0123456789abcdef.png'
+        try:
+            services.namemc_texture('https://example.com/skin/0123456789abcdef','skin')
+        except services.Problem:
+            pass
+        else:
+            raise AssertionError('Expected invalid NameMC link to be rejected')
+        assert request.call_count==1
+    with patch('game.memory_limit',return_value=8192):
+        try:
+            game.options(dict(name='Test',id='0'*32,access_token='test'),dict(mem=8448,width=1280,height=720),instance,'java.exe')
+        except services.Problem:
+            pass
+        else:
+            raise AssertionError('Over-allocation allowed')
     assert not game.game_window_visible(0xffffffff)
     with patch('game.game_window_visible',side_effect=[False,True]),patch('game.time.sleep'):
         from unittest.mock import Mock
