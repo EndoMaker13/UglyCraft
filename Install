@@ -1,10 +1,10 @@
-# Getting started with UglyCraft 1.8.1
+# Getting started with UglyCraft 1.8.0
 
 Unofficial Minecraft launcher by EndoMaker13. Not approved by or affiliated with Mojang or Microsoft. Contact endomaker163@gmail.com.
 
 1. Extract the entire Windows x64 release ZIP. Keep UglyCraft.exe next to runtime, src and ui. Install Microsoft Edge WebView2 Runtime if needed.
 2. Open «Сборки» to create or import a modpack. Select «Версия и моды» to choose the game version, loader and mods.
 3. In «Настройки», use Java to install the appropriate runtime and adjust memory. Minecraft uses the current display resolution by default. Press F11 to toggle launcher fullscreen.
-4. Install Prism Launcher and sign in there with a Microsoft account that owns Minecraft Java Edition. Close Prism and click Play in UglyCraft. Worlds and configuration are copied once. Game progress stays in Prism. Mods sync on launch. Close Minecraft before making changes.
+4. This preview has no Microsoft application ID. Game launch is disabled until Microsoft sign-in is configured and Java Edition ownership can be verified. Local profiles support wardrobe previews and pack management.
 
 See README.md and PRIVACY.md for details.

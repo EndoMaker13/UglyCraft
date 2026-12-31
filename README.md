@@ -1,14 +1,14 @@
 # UglyCraft
 
-UglyCraft is an independent third-party Minecraft Java Edition launcher for Windows. It provides Minecraft version management, mod installation, modpack management, customizable themes, skin management and support for Fabric, Forge, NeoForge and Quilt. This preview launches copies of modpacks through an installed Prism Launcher. Microsoft sign-in and Java Edition ownership are required in Prism.
+UglyCraft is an independent third-party Minecraft Java Edition launcher for Windows. It provides Minecraft version management, mod installation, modpack management, customizable themes, skin management and support for Fabric, Forge, NeoForge and Quilt. This preview requires Microsoft sign-in for game launch. Sign-in is pending application registration.
 
 **Неофициальный лаунчер Minecraft: Java Edition для Windows x64.** Проект не связан с Mojang или Microsoft и не одобрен ими.
 
-[Сайт проекта](https://endomaker13.github.io/UglyCraft/?v=181) · [Версия 1.8.1 для Windows](https://github.com/EndoMaker13/UglyCraft/releases/tag/v1.8.1) · [Конфиденциальность](PRIVACY.md) · [Правила использования](USAGE.md) · [Сообщить об ошибке](https://github.com/EndoMaker13/UglyCraft/issues)
+[Сайт проекта](https://endomaker13.github.io/UglyCraft/?v=180) · [Версия 1.8.0 для Windows](https://github.com/EndoMaker13/UglyCraft/releases/tag/v1.8.0) · [Конфиденциальность](PRIVACY.md) · [Правила использования](USAGE.md) · [Сообщить об ошибке](https://github.com/EndoMaker13/UglyCraft/issues)
 
-**Версия 1.8.1 — предварительная сборка.** Пока прямая авторизация ожидает одобрения, для игры нужен [Prism Launcher](https://prismlauncher.org/download/windows/) с профилем Microsoft и правом на Java Edition.
+**Статус версии 1.8.0 — предварительная сборка.** Доступны управление сборками, каталоги, гардероб, настройка Java и оформление. Запуск игры требует входа Microsoft и подтверждения лицензии Java Edition. В этой версии идентификатор приложения Microsoft пока не настроен, поэтому запуск игры недоступен.
 
-![Главное меню UglyCraft 1.8.1 с плашкой GitHub](Preview.png?version=1.8.1)
+![Главное меню UglyCraft 1.8.0 с плашкой GitHub](Preview.png?version=1.8.0)
 
 Разработчик и контакт по вопросам работы приложения и обработки данных — EndoMaker13, [endomaker163@gmail.com](mailto:endomaker163@gmail.com).
 
@@ -17,13 +17,7 @@ UglyCraft is an independent third-party Minecraft Java Edition launcher for Wind
 1. Скачайте ZIP для Windows x64 из раздела Releases. Распакуйте его целиком в отдельную папку и откройте **UglyCraft.exe**. Для интерфейса нужен Microsoft Edge WebView2 Runtime.
 2. Нажмите «Сборки», чтобы выбрать готовый модпак или создать свой. Панель «Версия и моды» открывает выбор версии Minecraft, загрузчика и модов. Для каждой сборки создаётся отдельная папка. Кнопка справа от «Играть» открывает эту папку.
 3. Откройте настройки Java, чтобы установить подходящую среду с серверов Mojang и выбрать ползунком объём памяти с шагом 256 МБ до объёма установленной памяти. Оставляйте свободную память для Windows. Установка Java не меняет системную среду.
-4. Откройте Prism Launcher и добавьте аккаунт Microsoft с правом на Java Edition. Закройте Prism. В UglyCraft нажмите «Играть» и подтвердите запуск. Если программа не найдена, выберите prismlauncher.exe вручную.
-
-## Что нового в 1.8.1
-
-UglyCraft передаёт Prism [команду запуска сборки](https://prismlauncher.org/wiki/getting-started/command-line-interface/). Устанавливайте только доверенные моды. Prism управляет входом и выбором Java. Для каждой комбинации сборки, версии игры и загрузчика создаётся отдельный экземпляр с префиксом UglyCraft. При первом запуске нужны интернет и свободное место для копии.
-
-Миры, ресурсы и настройки копируются один раз. Дальше прогресс хранится **в экземпляре Prism** и не переносится обратно автоматически. Удаление сборки из UglyCraft не удаляет копию в Prism. При запуске синхронизируются моды из UglyCraft. Заменённые копии попадают в uglycraft-backup внутри экземпляра. Перед изменениями закройте игру. Если Prism уже открыт и не видит новую сборку, закройте его и повторите запуск.
+4. После подключения Microsoft выберите профиль владельца Java Edition. При каждом запуске UglyCraft обновляет сеанс, сверяет профиль и запрашивает подтверждение прав на игру. Ошибка сети или отсутствие подтверждения блокирует запуск. Локальные профили служат для примерки и организации сборок.
 
 ## Что нового в 1.8.0
 
@@ -70,7 +64,7 @@ UglyCraft передаёт Prism [команду запуска сборки](ht
 
 Используйте [регистрацию собственного публичного приложения Microsoft](https://learn.microsoft.com/en-us/graph/auth-register-app-v2) с поддержкой личных аккаунтов и доступом к [Minecraft Java API](https://help.minecraft.net/hc/en-us/articles/16254801392141). Перенаправление для приложения рабочего стола — `http://localhost:47836/`.
 
-Перед упаковкой укажите одобренный публичный идентификатор приложения в поле `microsoft_client_id` файла `src/publisher.json`. Для разработки можно задать переменную среды `UGLYCRAFT_MICROSOFT_CLIENT_ID`. Секрет приложения не используется. При заданном ID кнопка в учётных записях открывает браузер для авторизации с PKCE. До подключения эта кнопка предлагает открыть Prism. Игроку вводить идентификатор не нужно.
+Перед упаковкой укажите одобренный публичный идентификатор приложения в поле `microsoft_client_id` файла `src/publisher.json`. Для разработки можно задать переменную среды `UGLYCRAFT_MICROSOFT_CLIENT_ID`. Секрет приложения не используется. При заданном ID кнопка в учётных записях открывает браузер для авторизации с PKCE. До подключения издателем кнопка показывает статус. Игроку вводить идентификатор не нужно.
 
 ## Для разработки
 

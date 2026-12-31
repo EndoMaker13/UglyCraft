@@ -228,7 +228,7 @@ const actions={
     }finally{b.disabled=false}
   },
   async login(){
-    if(!microsoft)return actions.prismSetup('login')
+    if(!microsoft)return modal('Вход через Microsoft','<p>В этой сборке вход Microsoft пока недоступен. Подключение настраивает разработчик. До этого можно пользоваться локальным профилем.</p>'+btn('accounts','Вернуться к профилям','violet'))
     const result=await task('Вход через Microsoft','login',{},'Завершите вход в браузере.')
     if(result){
       users=users.filter(u=>u.uuid!==result.uuid)
@@ -242,7 +242,7 @@ const actions={
   },
   github(){host.postMessage({op:'github'})},
   about(){
-    modal('UglyCraft 1.8.1','<h3>Неофициальный лаунчер Minecraft</h3><p>Проект EndoMaker13 не связан с Mojang или Microsoft и не одобрен ими.</p><p>Контакт разработчика — endomaker163@gmail.com</p><h3>Конфиденциальность</h3><p>Профили, скины и настройки хранятся на компьютере. При входе и запуске используются службы Microsoft, Xbox и Minecraft. Каталоги получают запросы поиска и параметры совместимости. Полный текст доступен в PRIVACY.md в папке лаунчера.</p>'+btn('close','Закрыть','violet'))
+    modal('UglyCraft 1.8.0','<h3>Неофициальный лаунчер Minecraft</h3><p>Проект EndoMaker13 не связан с Mojang или Microsoft и не одобрен ими.</p><p>Контакт разработчика — endomaker163@gmail.com</p><h3>Конфиденциальность</h3><p>Профили, скины и настройки хранятся на компьютере. При входе и запуске используются службы Microsoft, Xbox и Minecraft. Каталоги получают запросы поиска и параметры совместимости. Полный текст доступен в PRIVACY.md в папке лаунчера.</p>'+btn('close','Закрыть','violet'))
   },
   settings(v='0',continueEdit=false){
     if(continueEdit!==true){draft={...settings,themes:(settings.themes||[]).map(t=>({...t}))}}
@@ -257,7 +257,7 @@ const actions={
       '<div class="columns" id="dimensions">'+field('Ширина','width',options.width,'number','min="640" max="16384"')+field('Высота','height',options.height,'number','min="360" max="16384"')+'</div>'+
       check('Полный экран игры (разрешение монитора)','full',options.full)+check('Показывать снапшоты','snap',options.snap),
       '<h3>Память Java</h3><label class="ramLabel" for="mem">Максимум ОЗУ <output id="ramValue"></output></label><input id="mem" type="range" min="512" max="'+maxMemory+'" step="256" value="'+options.mem+'">'+field('Путь к java.exe или javaw.exe','java',options.java,'text','readonly placeholder="Автоматически"')+'<div class="row">'+btn('chooseJava','Обзор')+btn('autoJava','Автоматически')+'</div><div class="entry javaSetup"><h3>Minecraft '+esc(pack.version)+'</h3><p id="javaInfo">Определяем версию Java…</p>'+btn('installJava','Установить нужную Java','violet')+'</div>',
-      '<h3>Подключение сервисов</h3><div class="list"><div class="entry">Modrinth<div class="hint">Прямой доступ</div></div><div class="entry">CurseForge и FTB<div class="hint">Через открытый каталог Modpacks.ch</div></div><div class="entry">Microsoft<div class="hint">'+(microsoft?'Вход через браузер':'Вход через Prism Launcher')+'</div></div>'+btn('prismSetup','Настроить Prism Launcher')+'</div>'
+      '<h3>Подключение сервисов</h3><div class="list"><div class="entry">Modrinth<div class="hint">Прямой доступ</div></div><div class="entry">CurseForge и FTB<div class="hint">Через открытый каталог Modpacks.ch</div></div><div class="entry">Microsoft<div class="hint">'+(microsoft?'Вход через браузер':'Ожидает подключения разработчиком')+'</div></div></div>'
     ]
     if(v==='5'){applyTheme(settings);return actions.accounts()}
     modal('Настройки','<div class="settings"><div class="side">'+tabs.map((t,i)=>'<button data-act="tab" data-value="'+i+'" class="'+(i==v?'active':'')+'"><i data-icon="'+['gear','star','box','java','puzzle','user'][i]+'"></i>'+t+'</button>').join('')+'</div><div class="content">'+contents[+v]+'</div></div><div class="row" style="justify-content:flex-end">'+btn('close','Отмена')+btn('saveSettings','Сохранить','violet')+'</div>')
@@ -332,7 +332,7 @@ function progress(d){
     $('#status').textContent=d.text
     drawProgress($('#progress'),d.started?{n:1,max:1}:d)
   }
-  if(taskOp==='play'||taskOp==='playPrism'){
+  if(taskOp==='play'){
     const bar=$('#launchBar')
     $('.play span').textContent=d.started?'В игре':'Запускается'
     $('.play').classList.toggle('launching',!d.started)
@@ -348,7 +348,7 @@ function showTask(){
 async function task(title,op,data={},initial='Подготовка…'){
   if(busy){showTask();return}
   busy=true;taskOp=op;taskTitle=title;latestStatus={text:initial}
-  if(op!=='play'&&op!=='playPrism')$('.play span').textContent='Статус'
+  if(op!=='play')$('.play span').textContent='Статус'
   showTask()
   try{
     const result=await call(op,data)
@@ -412,42 +412,9 @@ Object.assign(actions,{
     installPack(await task('Импорт папки','folderImport',{pack}))
   },
   export(){return task('Экспорт · '+pack.name,'export',{pack})},
-  prismSite(){host.postMessage({op:'prismSite'})},
-  async choosePrism(v){
-    if(await call('choosePrism'))return actions.prismSetup(v)
-  },
-  async openPrism(){
-    await call('openPrism')
-    notice('Добавьте аккаунт Microsoft в Prism Launcher.')
-  },
-  async prismSetup(v=''){
-    const screen=modal('Prism Launcher','<p>Ищем Prism Launcher…</p>')
-    const found=await call('prismInfo')
-    if(screen!==view)return
-    modal('Играть через Prism Launcher',
-      '<h3>'+(found?'Prism Launcher найден':'Установите Prism Launcher')+'</h3>'+
-      '<p>Пока прямой вход в UglyCraft ожидает одобрения, войдите в Microsoft в Prism с правом на Java Edition. Локальный ник и скин останутся в UglyCraft.</p>'+
-      '<p>Для каждой версии и загрузчика создаётся отдельная копия сборки. Миры и настройки копируются один раз и дальше хранятся в Prism. Моды обновляются при запуске из UglyCraft. Перед изменениями закройте игру.</p>'+
-      '<div class="row">'+btn('choosePrism','Указать EXE','',v)+(found?btn('openPrism','Открыть Prism',v==='login'?'violet grow':'')+(v==='login'?'':btn('playPrism','Играть','violet grow')):btn('prismSite','Скачать Prism Launcher ↗','violet grow'))+'</div>')
-  },
-  async playPrism(){
-    if(busy)return showTask()
-    const target=pack
-    $('.play span').textContent='Запускается'
-    const result=await task('Prism · '+target.name,'playPrism',{pack:target,settings:{mem:settings.mem,width:settings.width,height:settings.height,customSize:settings.customSize,full:settings.full}},'Подготовка сборки…')
-    if(result){
-      target.time=Date.now();persist();save('prismReady',true)
-      if(settings.minimize)host.postMessage({op:'mini'})
-    }
-  },
   async play(){
     if(busy)return showTask()
-    await init
-    if(!microsoft){
-      if(load('prismReady',false)&&await call('prismInfo'))return actions.playPrism()
-      return actions.prismSetup()
-    }
-    if(!user.uuid)return modal('Для игры нужен Microsoft','<p>Выберите профиль с правом на Minecraft: Java Edition.</p><div class="row">'+btn('accounts','Выбрать профиль')+btn('login','Войти через Microsoft','violet')+'</div>')
+    if(!user.uuid)return modal('Для игры нужен Microsoft','<p>Запуск доступен владельцам Minecraft: Java Edition. Выберите профиль Microsoft, чтобы проверить лицензию.</p>'+(!microsoft?'<p>Издатель ещё не подключил вход Microsoft. Запуск игры в этой сборке пока недоступен.</p>':'')+'<div class="row">'+btn('accounts','Выбрать профиль')+(microsoft?btn('login','Войти через Microsoft','violet'):'')+'</div>')
     pack.time=Date.now();persist()
     return task('Minecraft · '+pack.name,'play',{user,pack,settings},'Проверка лицензии Minecraft…')
   }
