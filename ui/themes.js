@@ -1,5 +1,6 @@
 const themePresets=[
   {id:'amethyst',name:'Аметист',glow:'#f6d5ff',sky:'#9159ed',night:'#21153f',accent:'#aa83ff'},
+  {id:'christmas',name:'Рождество',glow:'#fffde8',sky:'#168158',night:'#05251f',accent:'#c2243d',festive:true},
   {id:'ocean',name:'Океан',glow:'#b8fff9',sky:'#148cca',night:'#061634',accent:'#4fd9ff'},
   {id:'grove',name:'Тайга',glow:'#fff7ad',sky:'#23a586',night:'#071c25',accent:'#69e6a1'},
   {id:'fire',name:'Незер',glow:'#ffed93',sky:'#dc542f',night:'#280d22',accent:'#ffab53'},
@@ -20,6 +21,10 @@ function themeInk(color){
 function applyTheme(options){
   const t=currentTheme(options), style=document.documentElement.style
   for(const key of Object.keys(themeLabels))style.setProperty('--'+key,t[key])
+  if(document.body.classList.contains('christmas')!==!!t.festive){
+    document.body.classList.toggle('christmas',!!t.festive)
+    feathers=null;drawActor()
+  }
   style.setProperty('--ink',themeInk(t.accent))
 }
 function themePanel(){

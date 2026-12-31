@@ -18,7 +18,17 @@ p = dict(key='default', name='Проверка', version='1.21.1', loader='Fabri
 with tempfile.TemporaryDirectory() as work:
     root = Path(work).resolve()
     services.ROOT = packs.ROOT = root
+    original=root/'instances'/'default'
+    original.mkdir(parents=True)
+    (original/'world.dat').write_bytes(b'world')
     instance = services.instance(p)
+    assert instance.name=='Проверка' and (instance/'world.dat').read_bytes()==b'world'
+    assert services.folder_name('CON')=='_CON'
+    assert services.folder_name('a/b: ')=='a_b_'
+    other=dict(p,key='9f578710-2695-430d-8a5d-49febdab2315')
+    assert services.instance(other).name=='Проверка (2)'
+    assert services.named_folder(dict(other,name='Мой мир'),rename=True).name=='Мой мир'
+    assert services.instance(other).name=='Мой мир'
     with patch('services.api', return_value={'hits':[], 'total_hits':81969}) as mocked:
         data = services.search('Modrinth','', 'mod',p,1200,False)
         assert data['pages']==1640 and mocked.call_args.kwargs['offset']==59950

@@ -1,4 +1,5 @@
 import base64
+import threading
 import ctypes
 import os
 import json
@@ -16,7 +17,7 @@ from minecraft_launcher_lib import microsoft_account as msa
 
 ROOT = Path.cwd()
 REDIRECT = 'http://localhost:47836/'
-AGENT = {'User-Agent': 'UglyCraftLauncher/1.6 (Windows; personal desktop client)'}
+AGENT = {'User-Agent': 'UglyCraftLauncher/1.7 (Windows; personal desktop client)'}
 M = 'https://api.modrinth.com/v2/'
 PUBLIC = 'https://api.modpacks.ch/public/'
 PAGE_SIZE = 50
@@ -271,10 +272,66 @@ def validate(pack):
     return pack
 
 
+folder_lock=threading.RLock()
+MARKER='.uglycraft-id'
+
+
+def folder_name(name):
+    value=re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_',str(name))[:64].strip().rstrip('. ')
+    value=value or 'Сборка'
+    if Path(value).is_reserved() or value.lower()=='default' or re.fullmatch(r'[\da-fA-F-]{36}',value):
+        value='_'+value
+    return value
+
+
+def named_folder(pack, *, source=None, rename=False):
+    key=validate(pack)['key']
+    if key!='default' and str(uuid.UUID(key))!=key:
+        raise Problem('Некорректный идентификатор сборки.')
+    root=ROOT/'instances'
+    with folder_lock:
+        root.mkdir(exist_ok=True)
+        if root.is_symlink() or root.is_junction():
+            raise Problem('Проверьте путь к папке instances.')
+        current=None
+        for item in root.iterdir():
+            if item.is_symlink() or item.is_junction() or not item.is_dir():
+                continue
+            marker=item/MARKER
+            if marker.is_file() and not marker.is_symlink() and marker.stat().st_size<=64 and marker.read_bytes()==key.encode():
+                if current is not None or source is not None:
+                    raise Problem('Обнаружена копия сборки. Проверьте папку instances.')
+                current=item
+        if current and not rename:
+            return current
+        legacy=root/key
+        if current is None and legacy.exists():
+            if source or not legacy.is_dir() or legacy.is_symlink() or legacy.is_junction() or (legacy/MARKER).exists():
+                raise Problem('Папка старой сборки занята.')
+            current=legacy
+        name=folder_name(pack.get('name','Сборка'))
+        dest=root/name
+        n=2
+        while dest!=current and os.path.lexists(dest):
+            dest=root/(name+' ('+str(n)+')')
+            n+=1
+        old=current or source
+        if old is None:
+            dest.mkdir()
+            old=dest
+        marker=old/MARKER
+        if os.path.lexists(marker):
+            if marker.is_symlink() or marker.stat().st_size>64 or marker.read_bytes()!=key.encode():
+                raise Problem('Идентификатор папки не совпадает со сборкой.')
+        else:
+            with marker.open('xb') as f:
+                f.write(key.encode())
+        if old.name!=dest.name or old.parent!=dest.parent:
+            old.rename(dest)
+        return dest
+
+
 def instance(pack):
-    key = validate(pack)['key']
-    if key != 'default':
-        key = str(uuid.UUID(key))
-    path = ROOT / 'instances' / key
-    (path / 'mods').mkdir(parents=True, exist_ok=True)
+    path=named_folder(pack)
+    (path/'mods').mkdir(exist_ok=True)
     return path

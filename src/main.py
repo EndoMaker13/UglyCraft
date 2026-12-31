@@ -11,7 +11,7 @@ import requests
 import base64
 import game
 import packs
-from services import namemc_texture, Problem, api, secret, login, publish, instance, search, CLIENT_ID, loader_versions
+from services import named_folder, namemc_texture, Problem, api, secret, login, publish, instance, search, CLIENT_ID, loader_versions
 
 stream_lock = threading.Lock()
 install_lock = threading.Lock()
@@ -74,6 +74,9 @@ def handle(d):
     if op == 'versions':
         data = api('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')
         return [dict(id=i['id'], type=i['type']) for i in data['versions'] if i['type'] in ('release','snapshot')]
+    if op=='syncFolders':
+        with install_lock:
+            return [named_folder(item,rename=True).name for item in d['packs']]
     pack = d['pack']
     if op == 'search':
         return search(d['source'], d['query'], d['mode'], pack, d.get('page',1), d.get('compatible',True),
@@ -87,14 +90,16 @@ def handle(d):
             key=pack['key']
             if key!='default' and str(uuid.UUID(key))!=key:
                 raise Problem('Некорректный идентификатор сборки.')
-            active=Path.cwd()/'instances'/key
             archived=Path.cwd()/'trash'/key
-            src,dest=(active,archived) if op=='archivePack' else (archived,active)
-            if dest.exists() or src.is_symlink() or src.is_junction():
-                raise Problem('Папка уже существует или содержит ссылку. Проверьте папки сборок.')
-            if src.exists():
-                dest.parent.mkdir(parents=True,exist_ok=True)
-                src.rename(dest)
+            if archived.is_symlink() or archived.is_junction() or archived.parent.is_symlink() or archived.parent.is_junction():
+                raise Problem('Проверьте папку удалённых сборок.')
+            if op=='archivePack':
+                if archived.exists():
+                    raise Problem('Сборка уже в архиве.')
+                archived.parent.mkdir(exist_ok=True)
+                named_folder(pack).rename(archived)
+            else:
+                named_folder(pack,source=archived if archived.is_dir() else None)
             return True
         finally:
             install_lock.release()

@@ -159,7 +159,7 @@ function drawModel(actor,currentSkin,slim=false,wingsOn=false,yaw=-.33,cape=null
   // Layered pixel feathers with shaded edges and bright tips.
   function makeFeathers(){
     const w=surface(26,21),g=w.getContext('2d')
-    const colors=['#321d61','#532498','#7635ce','#9956ff','#b98aff','#d6b7ff','#f4e3ff','#ffffff']
+    const colors=document.body.classList.contains('christmas')?['#13372e','#236a50','#4d947a','#88c2a8','#c1ebd8','#fff5dc','#fffdf3','#ffffff']:['#321d61','#532498','#7635ce','#9956ff','#b98aff','#d6b7ff','#f4e3ff','#ffffff']
     for(let i=0;i<6;i++){
       const len=[25,23,20,17,14,11][i]
       for(let x=0;x<len;x++){

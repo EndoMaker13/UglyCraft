@@ -2,6 +2,7 @@ const root=document.documentElement
 const pick=document.querySelector('.palette')
 const colors=[
  ['Аметист','#9159ed','#21153f','#b798ff','#f6d5ff'],
+ ['Рождество','#168158','#05251f','#ff7583','#fffde8'],
  ['Океан','#148cca','#061634','#4fd9ff','#b8fff9'],
  ['Тайга','#23a586','#071c25','#69e6a1','#fff7ad'],
  ['Незер','#dc542f','#280d22','#ffab53','#ffed93'],
@@ -12,6 +13,8 @@ for(const [title,sky,night,accent,light] of colors){
  const b=document.createElement('button')
  b.title=title;b.setAttribute('aria-label',title);b.style.background=accent
  b.onclick=()=>{
+  document.body.classList.toggle('christmas',title==='Рождество')
+  feathers=null;drawActor()
   for(const [key,val] of Object.entries({sky,night,accent,light}))root.style.setProperty('--'+key,val)
   for(const other of pick.children)other.setAttribute('aria-pressed',other===b)
  }
@@ -21,14 +24,15 @@ pick.firstChild.click()
 const tabs=document.querySelector('#tabs'),shot=document.querySelector('#shot')
 for(const [key,title,desc] of [
  ['menu','Главное меню','Выбери сборку, открой её папку и перейди к настройкам игры с одного экрана.'],
+ ['christmas','Рождество','Еловые ветки, украшения и снег. Выбери тему в разделе «Внешний вид».'],
  ['wardrobe','Гардероб','Примеряй скины и плащи по ссылкам NameMC или загружай свои PNG.'],
- ['themes','Темы','Начни с одной из шести палитр. Выбери свет, фон, тени и цвет кнопок.'],
+ ['themes','Темы','Начни с одной из семи палитр. Выбери свет, фон, тени и цвет кнопок.'],
  ['java','Память и Java','Установи подходящую Java и выбери объём памяти в пределах ОЗУ компьютера.']
 ]){
  const b=document.createElement('button');b.textContent=title
  b.onclick=()=>{
   document.querySelector('#caption').textContent=desc
-  shot.src=key+'.png';shot.alt=title+' в UglyCraft 1.6'
+  shot.src=key+'.png';shot.alt=title+' в UglyCraft 1.7'
   for(const other of tabs.children)other.setAttribute('aria-pressed',other===b)
  }
  tabs.append(b)

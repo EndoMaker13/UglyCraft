@@ -11,7 +11,7 @@ from urllib.parse import urlparse, urljoin
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
-from services import M, public, AGENT, LOADERS, ROOT, Problem, api, validate, instance
+from services import named_folder, M, public, AGENT, LOADERS, ROOT, Problem, api, validate, instance
 
 FOLDERS = ('mods', 'config', 'defaultconfigs', 'kubejs', 'scripts', 'resourcepacks', 'shaderpacks',
            'patchouli_books', 'datapacks', 'global_packs', 'openloader', 'fancymenu', 'packmenu', 'paxi', 'animation', 'resources', 'local', 'patches', 'structures')
@@ -394,8 +394,7 @@ def import_pack(path, base, status, index=None):
             run_jobs(jobs, status)
         else:
             p = unpack(path, stage, base, status, index)
-        (ROOT/'instances').mkdir(exist_ok=True)
-        stage.rename(ROOT/'instances'/p['key'])
+        named_folder(p,source=stage)
         return p
 
 

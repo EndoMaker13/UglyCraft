@@ -72,3 +72,8 @@ footer a{text-decoration:underline}
  .description .eyebrow{justify-content:start}ol{font-size:16px}#install{padding:36px 0}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.christmas .hero:before,.christmas .hero:after{content:'';position:absolute;inset:0 auto auto 0;background:url(fir.svg) left top/contain no-repeat;width:min(28vw,360px);aspect-ratio:3;pointer-events:none}
+.christmas .hero:after{left:auto;right:0;scale:-1 1}
+.christmas header{background:linear-gradient(115deg,#5d0d20,#a51d35,#520e22)}
+@media(max-width:760px){.palette{gap:9px;padding-inline:11px}}

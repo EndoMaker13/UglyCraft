@@ -61,6 +61,7 @@ function commitPack(){
   else delete pack.build
   creating=false
   persist()
+  syncFolders([pack])
 }
 
 function packTabs(active){

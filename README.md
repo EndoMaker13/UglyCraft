@@ -4,11 +4,11 @@ UglyCraft is an independent third-party Minecraft Java Edition launcher for Wind
 
 **Неофициальный лаунчер Minecraft: Java Edition для Windows x64.** Проект не связан с Mojang или Microsoft и не одобрен ими.
 
-[Сайт проекта](https://endomaker13.github.io/UglyCraft/) · [Версия 1.6.0 для Windows](https://github.com/EndoMaker13/UglyCraft/releases/tag/v1.6.0) · [Конфиденциальность](PRIVACY.md) · [Правила использования](USAGE.md) · [Сообщить об ошибке](https://github.com/EndoMaker13/UglyCraft/issues)
+[Сайт проекта](https://endomaker13.github.io/UglyCraft/) · [Версия 1.7.0 для Windows](https://github.com/EndoMaker13/UglyCraft/releases/tag/v1.7.0) · [Конфиденциальность](PRIVACY.md) · [Правила использования](USAGE.md) · [Сообщить об ошибке](https://github.com/EndoMaker13/UglyCraft/issues)
 
-**Статус версии 1.6.0 — предварительная сборка.** Доступны управление сборками, каталоги, гардероб, настройка Java и оформление. Запуск игры требует входа Microsoft и подтверждения лицензии Java Edition. В этой версии идентификатор приложения Microsoft пока не настроен, поэтому запуск игры недоступен.
+**Статус версии 1.7.0 — предварительная сборка.** Доступны управление сборками, каталоги, гардероб, настройка Java и оформление. Запуск игры требует входа Microsoft и подтверждения лицензии Java Edition. В этой версии идентификатор приложения Microsoft пока не настроен, поэтому запуск игры недоступен.
 
-![Главное меню UglyCraft 1.6.0 с плашкой GitHub](Preview.png?version=1.6.0)
+![Главное меню UglyCraft 1.7.0 с плашкой GitHub](Preview.png?version=1.7.0)
 
 Разработчик и контакт по вопросам работы приложения и обработки данных — EndoMaker13, [endomaker163@gmail.com](mailto:endomaker163@gmail.com).
 
@@ -18,6 +18,12 @@ UglyCraft is an independent third-party Minecraft Java Edition launcher for Wind
 2. Нажмите «Сборки», чтобы выбрать готовый модпак или создать свой. Панель «Версия и моды» открывает выбор версии Minecraft, загрузчика и модов. Для каждой сборки создаётся отдельная папка. Кнопка справа от «Играть» открывает эту папку.
 3. Откройте настройки Java, чтобы установить подходящую среду с серверов Mojang и выбрать ползунком объём памяти с шагом 256 МБ до объёма установленной памяти. Оставляйте свободную память для Windows. Установка Java не меняет системную среду.
 4. После подключения Microsoft выберите профиль владельца Java Edition. При каждом запуске UglyCraft обновляет сеанс, сверяет профиль и запрашивает подтверждение прав на игру. Ошибка сети или отсутствие подтверждения блокирует запуск. Локальные профили служат для примерки и организации сборок.
+
+## Что нового в 1.7
+
+В настройках внешнего вида выберите «Рождество», чтобы включить еловые ветки, снег и праздничную палитру. Квадратная кнопка GitHub справа открывает репозиторий.
+
+Папки в `%LOCALAPPDATA%\UglyCraft\instances` получают названия сборок. При первом запуске лаунчер переименует известные папки с UUID и `default`. Служебный файл `.uglycraft-id` связывает папку с записью в лаунчере. Сохраняйте его при переносе. Недопустимые в Windows символы заменяются подчёркиванием, совпадающие имена получают номер.
 
 ## Окно и персонализация
 
@@ -53,6 +59,6 @@ UglyCraft is an independent third-party Minecraft Java Edition launcher for Wind
 
 Готовые файлы среды уже включены в архив. В исходном проекте для чистой сборки выполните `./setup.ps1` в PowerShell 7, затем `./build.ps1`. Для пересборки закройте запущенную копию EXE. Изменения JS, CSS и Python загружаются при перезапуске.
 
-Для значка приложения используйте `./src/brand.ps1`. При наличии локального клиента игра предоставляет текстуры предметов для меню. Без них отображаются встроенные векторные значки. В заголовке и на панели задач при наличии текстуры отображается локальный возвратный компас. По умолчанию в ZIP используется монограмма UC. Значок GitHub взят из [Simple Icons](https://simpleicons.org/). Логотипы загрузчиков взяты со страниц [Fabric](https://fabricmc.net/assets/logo.png), [Forge](https://github.com/MinecraftForge), [NeoForge](https://github.com/neoforged) и [Quilt](https://github.com/QuiltMC).
+Для значка приложения используйте `./src/brand.ps1`. При наличии локального клиента игра предоставляет текстуры предметов для меню. Без них отображаются встроенные векторные значки. Значок приложения и сайта — возвратный компас. Значок GitHub взят из [Simple Icons](https://simpleicons.org/). Логотипы загрузчиков взяты со страниц [Fabric](https://fabricmc.net/assets/logo.png), [Forge](https://github.com/MinecraftForge), [NeoForge](https://github.com/neoforged) и [Quilt](https://github.com/QuiltMC).
 
 Офлайн-проверки из папки проекта выполняет `./runtime/python.exe -X utf8 src/test_launcher.py`. Параметр `--metadata` дополнительно проверяет генерацию команд Java по данным Mojang и Fabric без запуска игры. Для создания архива выполните `./runtime/python.exe src/package_release.py`.

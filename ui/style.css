@@ -267,12 +267,31 @@ input#mem{appearance:none;cursor:pointer;background:linear-gradient(to right,var
 .windows i,.square svg,.label svg{shape-rendering:geometricPrecision}
 @media(max-width:950px){.version{bottom:2.5rem}}
 
-.gitCard{position:absolute;right:2.55rem;top:48%;translate:0 -50%;width:19rem;height:6.55rem;z-index:2;--bg:color-mix(in srgb,var(--night) 38%,#181720);gap:.9rem;text-align:left;padding-inline:1.28rem}
-.gitCard:before{box-shadow:inset 0 .25rem var(--halo),inset 0 -.36rem #0005,inset 0 0 0 .14rem var(--halo)}
-.gitCard img{width:3.2rem;filter:invert(1)}
-.gitCard strong{font-size:1.8rem}
-.gitCard small{display:block;color:var(--light);font-size:.77rem;margin-top:.18rem}
-.gitCard b{margin-left:auto;color:var(--light);font-size:1.65rem;transition:translate .2s}
-.gitCard:hover b{translate:.18rem -.18rem}
+main .gitCard{position:absolute;right:2.65rem;top:48%;translate:0 -50%;width:5.35rem;height:5.35rem;z-index:2;padding:.86rem 0 1.08rem;--bg:color-mix(in srgb,var(--night) 44%,#181720);transition:scale .22s,filter .22s,background .22s}
+.gitCard:before{box-shadow:inset 0 .25rem var(--halo),inset 0 -.36rem #0005,inset 0 0 0 .14rem var(--halo);transition:box-shadow .24s}
+.gitCard img{width:3.1rem;filter:invert(1);transition:rotate .25s,scale .25s}
+main .gitCard:is(:hover,:focus-visible){scale:1.09;background:var(--light)}
+.gitCard:is(:hover,:focus-visible):before{box-shadow:inset 0 0 1.7rem var(--accent)}
+.gitCard:is(:hover,:focus-visible) img{rotate:-9deg;scale:1.07;filter:invert(1) drop-shadow(0 0 .5rem var(--light))}
+main:has(.gitCard:is(:hover,:focus-visible)):after{content:'';position:absolute;pointer-events:none;right:2.65rem;top:48%;translate:0 -50%;width:5.35rem;height:5.35rem;box-shadow:0 0 1.8rem .35rem var(--halo);animation:shine .28s ease-out}
+@keyframes shine{from{opacity:0;scale:.76}}
 .namePanel{margin:1rem 0;padding:1.15rem;border-left:.23rem solid var(--light);background:#0002}
 .namePanel .block{min-height:3rem;padding:.7rem 1rem .95rem}
+
+.festive{display:none;position:absolute;inset:0;pointer-events:none}
+.christmas .festive{display:block}
+.festive div{position:absolute;top:0;left:0;width:min(34rem,37vw);height:14rem;background:url(fir.svg) left top/contain no-repeat;filter:drop-shadow(0 .33rem .18rem #001c1680)}
+.festive div:nth-child(2){left:auto;right:0;scale:-1 1;width:25rem;background-image:url(pine.svg)}
+.festive div:nth-child(3),.festive div:nth-child(4){top:auto;bottom:0;scale:1 -1;width:19rem;background-image:url(pine.svg)}
+.festive div:nth-child(4){left:auto;right:0;scale:-1 -1}
+.christmas header{background:linear-gradient(110deg,#5d0c20,#b32034 50%,#640f24)}
+.christmas .version{background:#07251dd9;color:white;padding:.3rem .6rem}
+.christmas .play:before,.christmas section .violet:before{box-shadow:inset 0 .3rem #ff8592,inset 0 -.48rem #77162c,inset .26rem 0 #f55c6e,inset -.26rem 0 #84132b}
+.christmas .selected:before{background:linear-gradient(120deg,#0b3729,#186144);box-shadow:inset 0 .3rem #76ba91,inset 0 -.48rem #04251d}
+.christmas .selected small,.christmas .profile small,.christmas #ramValue{color:#fff7d9}
+.christmas .wardrobeTile{--tone:#38af75}
+.christmas .tile:not(.wardrobeTile){--tone:#f33648}
+.christmas #dust span{animation-name:snow;opacity:.72;max-width:.49rem;max-height:.49rem}
+.christmas #dust .star{background:#ffed9c;max-width:.85rem;max-height:.85rem}
+@keyframes snow{from{transform:translate(-1rem,-16vh);opacity:0}20%,80%{opacity:.82}to{transform:translate(3rem,28vh);opacity:0}}
+.themeCard[data-theme=christmas] span{background-image:url(fir.svg),linear-gradient(90deg,#094d31,#2c8559)!important;background-size:85% auto,cover!important;background-repeat:no-repeat!important}

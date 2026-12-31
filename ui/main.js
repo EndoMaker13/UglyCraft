@@ -116,12 +116,16 @@ function persist(){
   refresh()
 }
 refresh()
+function syncFolders(list){
+  if(host&&list.length)call('syncFolders',{packs:list}).catch(e=>notice('Папка сборки: '+e.message))
+}
+syncFolders(packs)
 host&&call('art').then(art=>{
   for(const [key,data] of Object.entries(art))document.documentElement.style.setProperty('--'+key,'url("'+data+'")')
   if(art.recovery_compass_20){
     const img=new Image()
     img.alt='';img.src=art.recovery_compass_20
-    $('.brand b').replaceWith(img)
+    $('.brand img').replaceWith(img)
     host.postMessage({op:'compass',png:img.src})
   }
   if(art.bundle)document.body.classList.add('bundleReady')
@@ -237,7 +241,7 @@ const actions={
   },
   github(){host.postMessage({op:'github'})},
   about(){
-    modal('UglyCraft 1.6','<h3>Неофициальный лаунчер Minecraft</h3><p>Проект EndoMaker13 не связан с Mojang или Microsoft и не одобрен ими.</p><p>Контакт разработчика — endomaker163@gmail.com</p><h3>Конфиденциальность</h3><p>Профили, скины и настройки хранятся на компьютере. При входе и запуске используются службы Microsoft, Xbox и Minecraft. Каталоги получают запросы поиска и параметры совместимости. Полный текст доступен в PRIVACY.md в папке лаунчера.</p>'+btn('close','Закрыть','violet'))
+    modal('UglyCraft 1.7','<h3>Неофициальный лаунчер Minecraft</h3><p>Проект EndoMaker13 не связан с Mojang или Microsoft и не одобрен ими.</p><p>Контакт разработчика — endomaker163@gmail.com</p><h3>Конфиденциальность</h3><p>Профили, скины и настройки хранятся на компьютере. При входе и запуске используются службы Microsoft, Xbox и Minecraft. Каталоги получают запросы поиска и параметры совместимости. Полный текст доступен в PRIVACY.md в папке лаунчера.</p>'+btn('close','Закрыть','violet'))
   },
   settings(v='0',continueEdit=false){
     if(continueEdit!==true){draft={...settings,themes:(settings.themes||[]).map(t=>({...t}))}}
@@ -385,7 +389,7 @@ Object.assign(actions,{
       await call('archivePack',{pack:p})
       packs=packs.filter(item=>item!==p)
       trash.unshift(p)
-      if(!packs.length)packs.push({key:crypto.randomUUID(),name:'Новая сборка',version:p.version,loader:'Vanilla'})
+      if(!packs.length){packs.push({key:crypto.randomUUID(),name:'Новая сборка',version:p.version,loader:'Vanilla'});syncFolders(packs)}
       if(pack===p)pack=packs[0]
       persist();actions.myPacks()
     }finally{b.disabled=false}
